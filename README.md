@@ -225,14 +225,11 @@ ThuVien/
 4. Push to branch
 5. Create Pull Request
 
-## License
-
-MIT License - xem file LICENSE để biết thêm chi tiết.
 
 ## Liên hệ
 
 - **Developer**: [Nguyễn Văn Đạt
-- **Email**: [nvdat140104@gmauil.com]
+- **Email**: [nvdat140104@gmail.com]
 
 ---
 
