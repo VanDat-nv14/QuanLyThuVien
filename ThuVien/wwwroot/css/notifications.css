@@ -1,0 +1,85 @@
+/* Notification Styles */
+.notification-dropdown {
+    border: none;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border-radius: 0.5rem;
+}
+
+.notification-item {
+    border: none;
+    border-radius: 0.375rem;
+    margin: 0.25rem 0.5rem;
+    padding: 0.75rem;
+    transition: all 0.2s ease-in-out;
+    position: relative;
+}
+
+.notification-item:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.unread-notification {
+    background-color: #e3f2fd;
+    border-left: 3px solid #2196f3;
+}
+
+.unread-notification:hover {
+    background-color: #bbdefb;
+}
+
+.notification-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.75rem;
+}
+
+.notification-icon-wrapper i {
+    font-size: 1.1rem;
+}
+
+.dropdown-item-title {
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.25rem;
+}
+
+.dropdown-item-text {
+    color: #6c757d;
+    line-height: 1.4;
+}
+
+.notification-badge {
+    animation: notification-pulse 2s infinite;
+}
+
+@keyframes notification-pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Custom scrollbar for notification dropdown */
+.notification-dropdown::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notification-dropdown::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.notification-dropdown::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+}
+
+.notification-dropdown::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+} 

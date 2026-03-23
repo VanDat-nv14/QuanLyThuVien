@@ -1,0 +1,334 @@
+@model ThuVien.Models.TheLoai
+
+@{
+    ViewData["Title"] = "Chi tiết thể loại";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-info">
+                        <i class="fas fa-eye me-2"></i>Chi tiết thể loại
+                    </h1>
+                    <p class="text-muted mb-0">Xem thông tin chi tiết về thể loại sách</p>
+                </div>
+                <div>
+                    @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.TheLoaiId" class="btn btn-warning me-2">
+                            <i class="fas fa-edit me-2"></i>Chỉnh sửa
+                        </a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Thông tin chính -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tags me-2"></i>Thông tin thể loại
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-hashtag text-primary me-1"></i>ID:
+                                </dt>
+                                <dd class="col-sm-8">@Model.TheLoaiId</dd>
+
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-tag text-primary me-1"></i>Tên thể loại:
+                                </dt>
+                                <dd class="col-sm-8">
+                                    <strong>@Model.TenTheLoai</strong>
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-toggle-on text-success me-1"></i>Trạng thái:
+                                </dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.TrangThai)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-pause-circle me-1"></i>Tạm ngưng
+                                        </span>
+                                    }
+                                </dd>
+
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-books text-info me-1"></i>Số lượng sách:
+                                </dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-info fs-6">@Model.TaiNguyens.Count</span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <dt class="fw-bold">
+                                <i class="fas fa-align-left text-primary me-1"></i>Mô tả:
+                            </dt>
+                            <dd>
+                                @if (!string.IsNullOrEmpty(Model.MoTa))
+                                {
+                                    @Model.MoTa
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Chưa có mô tả</span>
+                                }
+                            </dd>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách sách -->
+            @if (Model.TaiNguyens.Any())
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-gradient-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-book me-2"></i>Danh sách sách thuộc thể loại này
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>
+                                            <i class="fas fa-hashtag me-1"></i>Mã sách
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-book me-1"></i>Tên sách
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-user me-1"></i>Tác giả
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-layer-group me-1"></i>Số lượng
+                                        </th>
+                                        <th>
+                                            <i class="fas fa-toggle-on me-1"></i>Trạng thái
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var sach in Model.TaiNguyens.OrderBy(tn => tn.TenTaiNguyen))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <code>@sach.MaTaiNguyen</code>
+                                            </td>
+                                            <td>
+                                                <strong>@sach.TenTaiNguyen</strong>
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(sach.TacGia))
+                                                {
+                                                    @sach.TacGia
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Chưa có</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@sach.SoLuongCoSan/@sach.SoLuongTong</span>
+                                            </td>
+                                            <td>
+                                                @if (sach.IsOutOfStock)
+                                                {
+                                                    <span class="badge bg-danger">
+                                                        <i class="fas fa-times me-1"></i>Hết sách
+                                                    </span>
+                                                }
+                                                else if (sach.IsLowStock)
+                                                {
+                                                    <span class="badge bg-warning">
+                                                        <i class="fas fa-exclamation-triangle me-1"></i>Sắp hết
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">
+                                                        <i class="fas fa-check me-1"></i>Có sẵn
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-book fa-4x text-muted mb-4"></i>
+                        <h5 class="text-muted mb-3">Chưa có sách nào</h5>
+                        <p class="text-muted">Thể loại này chưa có sách nào được thêm vào.</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Thống kê -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-gradient-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Thống kê
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-primary mb-1">@Model.TaiNguyens.Count</h4>
+                                <small class="text-muted">Tổng sách</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-1">@Model.TaiNguyens.Count(s => s.TrangThai)</h4>
+                            <small class="text-muted">Đang hoạt động</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            @Model.TaiNguyens.Count(s => !s.TrangThai) sách tạm ngưng
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thao tác -->
+            @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+            {
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-gradient-warning text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-tools me-2"></i>Thao tác
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a asp-action="Edit" asp-route-id="@Model.TheLoaiId" 
+                               class="btn btn-warning">
+                                <i class="fas fa-edit me-2"></i>Chỉnh sửa
+                            </a>
+                            @if (!Model.TaiNguyens.Any())
+                            {
+                                <a asp-action="Delete" asp-route-id="@Model.TheLoaiId" 
+                                   class="btn btn-danger">
+                                    <i class="fas fa-trash me-2"></i>Xóa thể loại
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary" disabled 
+                                        title="Không thể xóa - đang có sách thuộc thể loại này">
+                                    <i class="fas fa-trash me-2"></i>Xóa thể loại
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Thông tin bổ sung -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Thông tin bổ sung
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-calendar-alt text-primary me-2"></i>
+                            <small>Tạo ngày: @Model.TheLoaiId</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-tag text-success me-2"></i>
+                            <small>Loại: Thể loại sách</small>
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-users text-info me-2"></i>
+                            <small>Quản lý bởi: Hệ thống</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    }
+
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+    }
+
+    .card-header {
+        border: none;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+    }
+
+    .table th {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    .badge {
+        font-size: 0.75rem;
+    }
+</style> 

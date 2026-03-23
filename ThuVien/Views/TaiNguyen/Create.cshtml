@@ -1,0 +1,229 @@
+@model TaiNguyen
+@{
+    ViewData["Title"] = "Thêm tài nguyên mới";
+}
+
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="TaiNguyen" asp-action="Index">Tài nguyên</a></li>
+                <li class="breadcrumb-item active">Thêm mới</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus-circle"></i> Thêm tài nguyên mới
+                </h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data" id="createForm">
+                    <div asp-validation-summary="All" class="alert alert-danger"></div>
+                    
+                    <!-- Thông tin cơ bản -->
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="TenTaiNguyen" class="form-label fw-bold">
+                                <i class="fas fa-book text-primary"></i> Tên tài nguyên <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="TenTaiNguyen" class="form-control" placeholder="Nhập tên sách/tài liệu" required />
+                            <span asp-validation-for="TenTaiNguyen" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="TheLoaiId" class="form-label fw-bold">
+                                <i class="fas fa-tags text-warning"></i> Thể loại <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="TheLoaiId" class="form-select" asp-items="ViewBag.TheLoais" required>
+                                <option value="">-- Chọn thể loại --</option>
+                            </select>
+                            <span asp-validation-for="TheLoaiId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TacGia" class="form-label fw-bold">
+                                <i class="fas fa-user text-info"></i> Tác giả
+                            </label>
+                            <input asp-for="TacGia" class="form-control" placeholder="Tên tác giả" />
+                            <span asp-validation-for="TacGia" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NhaXuatBan" class="form-label fw-bold">
+                                <i class="fas fa-building text-secondary"></i> Nhà xuất bản
+                            </label>
+                            <input asp-for="NhaXuatBan" class="form-control" placeholder="Tên nhà xuất bản" />
+                            <span asp-validation-for="NhaXuatBan" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="NamXuatBan" class="form-label fw-bold">
+                                <i class="fas fa-calendar text-success"></i> Năm xuất bản
+                            </label>
+                            <input asp-for="NamXuatBan" type="number" class="form-control" min="1900" max="@DateTime.Now.Year" placeholder="Năm" />
+                            <span asp-validation-for="NamXuatBan" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="ISBN" class="form-label fw-bold">
+                                <i class="fas fa-barcode text-dark"></i> ISBN
+                            </label>
+                            <input asp-for="ISBN" class="form-control" placeholder="Mã ISBN (nếu có)" />
+                            <span asp-validation-for="ISBN" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <!-- Số lượng -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SoLuongTong" class="form-label fw-bold">
+                                <i class="fas fa-box text-primary"></i> Số lượng tổng <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="SoLuongTong" type="number" class="form-control" min="1" placeholder="Số lượng" required />
+                            <span asp-validation-for="SoLuongTong" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SoLuongCoSan" class="form-label fw-bold">
+                                <i class="fas fa-check-circle text-success"></i> Số lượng có sẵn <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="SoLuongCoSan" type="number" class="form-control" min="0" placeholder="Số lượng có sẵn" required />
+                            <span asp-validation-for="SoLuongCoSan" class="text-danger"></span>
+                            <small class="form-text text-muted">Thường bằng số lượng tổng khi thêm mới</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Mô tả -->
+                    <div class="mb-3">
+                        <label asp-for="MoTa" class="form-label fw-bold">
+                            <i class="fas fa-align-left text-info"></i> Mô tả
+                        </label>
+                        <textarea asp-for="MoTa" class="form-control" rows="4" placeholder="Mô tả chi tiết về tài nguyên..."></textarea>
+                        <span asp-validation-for="MoTa" class="text-danger"></span>
+                    </div>
+                    
+                    <!-- Upload hình ảnh -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-image text-warning"></i> Hình ảnh bìa sách
+                        </label>
+                        <div class="row">
+                            <div class="col-md-8">
+                                <input type="file" name="imageFile" id="imageFile" class="form-control" accept="image/*" />
+                                <small class="form-text text-muted">Chọn hình ảnh bìa sách (JPG, PNG, GIF, BMP) - Tối đa 5MB</small>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-secondary" onclick="previewImage()">
+                                    <i class="fas fa-eye"></i> Xem Preview
+                                </button>
+                            </div>
+                        </div>
+                        <div id="imagePreview" class="mt-2" style="display: none;">
+                            <img id="previewImg" class="img-thumbnail" style="max-height: 150px;" alt="Preview" />
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                        <div>
+                            <button type="reset" class="btn btn-outline-warning me-2">
+                                <i class="fas fa-redo"></i> Làm mới
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-save"></i> Lưu tài nguyên
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Hiển thị validation summary nếu có lỗi
+    $(document).ready(function() {
+        var validationSummary = $('.alert-danger');
+        if (validationSummary.find('li').length > 0) {
+            validationSummary.show();
+        }
+    });
+
+    // Preview hình ảnh
+    function previewImage() {
+        const fileInput = document.getElementById('imageFile');
+        const previewContainer = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        
+        if (fileInput.files && fileInput.files[0]) {
+            const file = fileInput.files[0];
+            
+            // Kiểm tra loại file
+            if (!file.type.startsWith('image/')) {
+                alert('Chỉ chấp nhận file hình ảnh!');
+                return;
+            }
+            
+            // Kiểm tra kích thước file (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File quá lớn! Tối đa 5MB.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            alert('Vui lòng chọn file hình ảnh!');
+        }
+    }
+    
+    // Auto-fill số lượng có sẵn khi thay đổi số lượng tổng
+    document.getElementById('SoLuongTong').addEventListener('input', function() {
+        const total = this.value;
+        const available = document.getElementById('SoLuongCoSan');
+        if (!available.value || available.value == 0) {
+            available.value = total;
+        }
+    });
+    
+    // Validate số lượng
+    document.getElementById('SoLuongCoSan').addEventListener('input', function() {
+        const total = document.getElementById('SoLuongTong').value;
+        const available = this.value;
+        
+        if (parseInt(available) > parseInt(total)) {
+            this.setCustomValidity('Số lượng có sẵn không thể lớn hơn số lượng tổng');
+        } else {
+            this.setCustomValidity('');
+        }
+    });
+    
+    // Form validation
+    document.getElementById('createForm').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
+    });
+</script>
+}

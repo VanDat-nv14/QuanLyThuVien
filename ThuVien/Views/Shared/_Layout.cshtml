@@ -1,0 +1,195 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Hệ Thống Quản Lý Thư Viện</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/button-styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-book-open"></i> Thư Viện
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i> Trang chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="TaiNguyen" asp-action="Index">
+                                <i class="fas fa-book-open"></i> Khám phá sách
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="PublicNotifications">
+                                <i class="fas fa-bell"></i> Thông báo thư viện
+                            </a>
+                        </li>
+                        @if (User.IsInRole("DocGia"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="DangKy" asp-action="Index">
+                                    <i class="fas fa-clipboard-list"></i> Đăng ký mượn
+                                </a>
+                            </li>
+                        }
+                        @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="quanLyDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-cogs"></i> Quản lý
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="DangKy" asp-action="QuanLy">
+                                        <i class="fas fa-tasks"></i> Đăng ký mượn
+                                    </a></li>
+                                    <li><a class="dropdown-item" asp-controller="TaiNguyen" asp-action="Create">
+                                        <i class="fas fa-plus"></i> Thêm tài nguyên
+                                    </a></li>
+                                    <li><a class="dropdown-item" asp-controller="TraSach" asp-action="Index">
+                                        <i class="fas fa-book-reader"></i> Trả sách
+                                    </a></li>
+                                    @if (User.IsInRole("QuanTri"))
+                                    {
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" asp-controller="UserManagement" asp-action="Index">
+                                            <i class="fas fa-users"></i> Quản lý người dùng
+                                        </a></li>
+                                    }
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="baoCaoDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-file-alt"></i> Báo cáo
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="Index">
+                                        <i class="fas fa-chart-pie"></i> Tổng quan
+                                    </a></li>
+                                    <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="TaiNguyen">
+                                        <i class="fas fa-books"></i> Báo cáo tài nguyên
+                                    </a></li>
+                                    <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="DangKy">
+                                        <i class="fas fa-clipboard-list"></i> Báo cáo đăng ký
+                                    </a></li>
+                                    <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="LichSuMuonTra">
+                                        <i class="fas fa-history"></i> Lịch sử mượn trả
+                                    </a></li>
+                                    <li><a class="dropdown-item" asp-controller="BaoCao" asp-action="ThongKe">
+                                        <i class="fas fa-chart-line"></i> Thống kê tổng hợp
+                                    </a></li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <ul class="navbar-nav">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-bell"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge" style="display: none;">
+                                        0
+                                    </span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px;">
+                                    <li><h6 class="dropdown-header">Thông báo</h6></li>
+                                    <div id="notificationList">
+                                        <li><span class="dropdown-item-text text-muted">Không có thông báo mới</span></li>
+                                    </div>
+                                </ul>
+                            </li>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user"></i> @User.Identity?.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                        <i class="fas fa-user-edit"></i> Thông tin cá nhân
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="LogoutPost" method="post" class="d-inline">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    }
+                    else
+                    {
+                        <ul class="navbar-nav">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Đăng ký</a>
+                            </li>
+                        </ul>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container-fluid">
+        <main role="main" class="pb-3">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2024 - Hệ Thống Quản Lý Thư Viện - <a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/button-enhancements.js" asp-append-version="true"></script>
+    
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/js/websocket.js" asp-append-version="true"></script>
+        <script>
+            // Initialize WebSocket connection
+            if (typeof initWebSocket === 'function') {
+                initWebSocket();
+            }
+        </script>
+    }
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

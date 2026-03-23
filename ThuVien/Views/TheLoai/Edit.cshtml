@@ -1,0 +1,278 @@
+@model ThuVien.Models.TheLoai
+
+@{
+    ViewData["Title"] = "Chỉnh sửa thể loại";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-warning">
+                        <i class="fas fa-edit me-2"></i>Chỉnh sửa thể loại
+                    </h1>
+                    <p class="text-muted mb-0">Cập nhật thông tin thể loại sách</p>
+                </div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="breadcrumb-item"><a asp-controller="TheLoai" asp-action="Index">Thể loại</a></li>
+                        <li class="breadcrumb-item active">Chỉnh sửa</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>Thông tin chỉnh sửa
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Edit" method="post" id="editForm">
+                        <input type="hidden" asp-for="TheLoaiId" />
+                        <div asp-validation-summary="All" class="alert alert-danger" style="display: none;"></div>
+                        
+                        <!-- Thông tin cơ bản -->
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label asp-for="TenTheLoai" class="form-label fw-bold">
+                                    <i class="fas fa-tag text-primary me-1"></i>Tên thể loại <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="TenTheLoai" class="form-control" placeholder="Nhập tên thể loại..." required />
+                                <span asp-validation-for="TenTheLoai" class="text-danger"></span>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Tên thể loại phải là duy nhất và dễ hiểu
+                                </small>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label asp-for="TrangThai" class="form-label fw-bold">
+                                    <i class="fas fa-toggle-on text-success me-1"></i>Trạng thái
+                                </label>
+                                <div class="form-check form-switch">
+                                    <input asp-for="TrangThai" class="form-check-input" type="checkbox" />
+                                    <label class="form-check-label" asp-for="TrangThai">
+                                        Hoạt động
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Thể loại sẽ hiển thị cho người dùng khi được bật
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Mô tả -->
+                        <div class="mb-4">
+                            <label asp-for="MoTa" class="form-label fw-bold">
+                                <i class="fas fa-align-left text-info me-1"></i>Mô tả
+                            </label>
+                            <textarea asp-for="MoTa" class="form-control" rows="4" 
+                                      placeholder="Mô tả chi tiết về thể loại này..."></textarea>
+                            <span asp-validation-for="MoTa" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle me-1"></i>Mô tả giúp người dùng hiểu rõ hơn về thể loại này
+                            </small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Quay lại
+                            </a>
+                            <div>
+                                <button type="reset" class="btn btn-outline-warning me-2">
+                                    <i class="fas fa-redo me-2"></i>Làm mới
+                                </button>
+                                <button type="submit" class="btn btn-warning" id="submitBtn">
+                                    <i class="fas fa-save me-2"></i>Cập nhật
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông tin hiện tại -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Thông tin hiện tại
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-hashtag text-primary me-1"></i>ID:
+                                </dt>
+                                <dd class="col-sm-8">@Model.TheLoaiId</dd>
+                                
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-tag text-primary me-1"></i>Tên hiện tại:
+                                </dt>
+                                <dd class="col-sm-8">@Model.TenTheLoai</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-toggle-on text-success me-1"></i>Trạng thái:
+                                </dt>
+                                <dd class="col-sm-8">
+                                    @if (Model.TrangThai)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check-circle me-1"></i>Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            <i class="fas fa-pause-circle me-1"></i>Tạm ngưng
+                                        </span>
+                                    }
+                                </dd>
+                                
+                                <dt class="col-sm-4 fw-bold">
+                                    <i class="fas fa-books text-info me-1"></i>Số sách:
+                                </dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge bg-info">@Model.TaiNguyens.Count</span>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lưu ý -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-warning text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Lưu ý quan trọng
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">
+                                <i class="fas fa-check-circle me-2"></i>Quy tắc chỉnh sửa:
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    <small>Tên thể loại phải là duy nhất</small>
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    <small>Thay đổi sẽ ảnh hưởng đến tất cả sách</small>
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-check text-success me-2"></i>
+                                    <small>Nên cập nhật mô tả để rõ ràng hơn</small>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Cảnh báo:
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                    <small>Tạm ngưng thể loại sẽ ẩn khỏi danh sách</small>
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                    <small>Không thể xóa thể loại đang có sách</small>
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                    <small>Thay đổi tên có thể ảnh hưởng đến tìm kiếm</small>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Hiển thị validation summary nếu có lỗi
+        $(document).ready(function() {
+            var validationSummary = $('.alert-danger');
+            if (validationSummary.find('li').length > 0) {
+                validationSummary.show();
+            }
+            
+            // Auto-focus on first input
+            $('#TenTheLoai').focus();
+        });
+        
+        // Form validation
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Đang cập nhật...';
+        });
+    </script>
+
+    <style>
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+
+        .bg-gradient-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .card-header {
+            border: none;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+        }
+
+        .breadcrumb-item a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .breadcrumb-item a:hover {
+            color: #2980b9;
+        }
+
+        .breadcrumb-item.active {
+            color: #6c757d;
+        }
+    </style>
+} 

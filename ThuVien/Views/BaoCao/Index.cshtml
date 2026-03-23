@@ -1,0 +1,247 @@
+@model ThuVien.ViewModels.BaoCaoIndexViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo";
+    ViewData["Description"] = "Báo cáo và thống kê tổng quan về hoạt động thư viện, bao gồm số lượng tài nguyên, độc giả, đăng ký mượn và lịch sử mượn trả.";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-chart-bar text-primary"></i> Báo cáo & Thống kê
+                </h1>
+                <div class="text-muted">
+                    <i class="fas fa-clock"></i> <span id="currentTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-primary mb-1">@Model.TongSoTaiNguyen</h5>
+                            <p class="text-muted mb-0">Tổng tài nguyên</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-books fa-2x text-primary opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-success mb-1">@Model.TongSoDocGia</h5>
+                            <p class="text-muted mb-0">Tổng độc giả</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-success opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-info mb-1">@Model.TongSoDangKy</h5>
+                            <p class="text-muted mb-0">Tổng đăng ký</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-list fa-2x text-info opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-warning mb-1">@Model.TongSoLichSuMuonTra</h5>
+                            <p class="text-muted mb-0">Lịch sử mượn trả</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-history fa-2x text-warning opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê chi tiết -->
+    <div class="row mb-4">
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-danger mb-1">@Model.SoLuongDangMuon</h5>
+                            <p class="text-muted mb-0">Đang mượn</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-book-reader fa-2x text-danger opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-warning mb-1">@Model.SoLuongQuaHan</h5>
+                            <p class="text-muted mb-0">Quá hạn</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-success mb-1">@Model.TongTienPhat.ToString("N0")</h5>
+                            <p class="text-muted mb-0">Tổng tiền phạt (VNĐ)</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-success opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Các loại báo cáo -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt text-primary"></i> Các loại báo cáo
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 border-0 shadow-sm report-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-books fa-3x text-primary mb-3"></i>
+                                    <h6 class="fw-bold">Báo cáo tài nguyên</h6>
+                                    <p class="text-muted small">Thống kê chi tiết về tài nguyên trong thư viện</p>
+                                    <a asp-action="TaiNguyen" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i> Xem báo cáo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 border-0 shadow-sm report-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-clipboard-list fa-3x text-success mb-3"></i>
+                                    <h6 class="fw-bold">Báo cáo đăng ký</h6>
+                                    <p class="text-muted small">Thống kê các đăng ký mượn sách</p>
+                                    <a asp-action="DangKy" class="btn btn-outline-success btn-sm">
+                                        <i class="fas fa-eye"></i> Xem báo cáo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 border-0 shadow-sm report-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-history fa-3x text-info mb-3"></i>
+                                    <h6 class="fw-bold">Lịch sử mượn trả</h6>
+                                    <p class="text-muted small">Báo cáo chi tiết lịch sử mượn trả sách</p>
+                                    <a asp-action="LichSuMuonTra" class="btn btn-outline-info btn-sm">
+                                        <i class="fas fa-eye"></i> Xem báo cáo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="card h-100 border-0 shadow-sm report-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                                    <h6 class="fw-bold">Thống kê tổng hợp</h6>
+                                    <p class="text-muted small">Báo cáo thống kê tổng hợp và phân tích</p>
+                                    <a asp-action="ThongKe" class="btn btn-outline-warning btn-sm">
+                                        <i class="fas fa-eye"></i> Xem báo cáo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.report-card {
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.report-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    border-color: #0d6efd;
+}
+
+.report-card .card-body {
+    padding: 1.5rem;
+}
+
+.report-card i {
+    transition: all 0.3s ease;
+}
+
+.report-card:hover i {
+    transform: scale(1.1);
+}
+</style>
+
+<script>
+// Cập nhật thời gian thực
+setInterval(() => {
+    const now = new Date();
+    const timeString = now.toLocaleString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    document.getElementById('currentTime').textContent = timeString;
+}, 60000);
+</script> 

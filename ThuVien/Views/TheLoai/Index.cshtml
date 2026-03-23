@@ -1,0 +1,374 @@
+@model IEnumerable<ThuVien.Models.TheLoai>
+
+@{
+    ViewData["Title"] = "Quản lý thể loại sách";
+    Layout = "_LayoutAdmin";
+}
+
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="fas fa-tags me-2"></i>Quản lý thể loại sách
+                    </h1>
+                    <p class="text-muted mb-0">Quản lý và phân loại các thể loại sách trong thư viện</p>
+                </div>
+                @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                {
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Thêm thể loại mới
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-search me-2"></i>Tìm kiếm và lọc
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-keyboard me-1"></i>Từ khóa tìm kiếm
+                            </label>
+                            <input type="text" name="keyword" class="form-control" 
+                                   placeholder="Nhập tên thể loại, mô tả..." 
+                                   value="@ViewBag.CurrentKeyword">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-toggle-on me-1"></i>Trạng thái
+                            </label>
+                            <select name="trangThai" class="form-select">
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="true" selected="@(ViewBag.CurrentTrangThai == "true")">
+                                    <i class="fas fa-check-circle"></i> Hoạt động
+                                </option>
+                                <option value="false" selected="@(ViewBag.CurrentTrangThai == "false")">
+                                    <i class="fas fa-pause-circle"></i> Tạm ngưng
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i>Tìm kiếm
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-1"></i>Làm mới
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+        <!-- Categories Grid -->
+        <div class="col-lg-9">
+            <div class="row">
+                @if (Model.Any())
+                {
+                    @foreach (var theLoai in Model)
+                    {
+                        <div class="col-lg-6 col-md-6 mb-4">
+                            <div class="card h-100 border-0 shadow-sm category-card">
+                                <div class="card-header bg-gradient-info text-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="mb-0 fw-bold">
+                                            <i class="fas fa-tag me-2"></i>@theLoai.TenTheLoai
+                                        </h6>
+                                        @if (theLoai.TrangThai)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>Hoạt động
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-pause-circle me-1"></i>Tạm ngưng
+                                            </span>
+                                        }
+                                    </div>
+                                </div>
+                                
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <div class="row text-center mb-3">
+                                            <div class="col-6">
+                                                <div class="border-end">
+                                                    <h5 class="text-primary mb-1">@theLoai.TheLoaiId</h5>
+                                                    <small class="text-muted">ID Thể loại</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <h5 class="text-info mb-1">@theLoai.TaiNguyens.Count</h5>
+                                                <small class="text-muted">Số lượng sách</small>
+                                            </div>
+                                        </div>
+                                        
+                                        @if (!string.IsNullOrEmpty(theLoai.MoTa))
+                                        {
+                                            <p class="card-text small text-muted mb-0">
+                                                <i class="fas fa-info-circle me-1"></i>
+                                                @theLoai.MoTa.Substring(0, Math.Min(theLoai.MoTa.Length, 100))@(theLoai.MoTa.Length > 100 ? "..." : "")
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p class="card-text small text-muted fst-italic mb-0">
+                                                <i class="fas fa-info-circle me-1"></i>Chưa có mô tả
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                                
+                                <div class="card-footer bg-transparent border-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <a asp-action="Details" asp-route-id="@theLoai.TheLoaiId" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>Chi tiết
+                                        </a>
+                                        
+                                        <div class="btn-group">
+                                            @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@theLoai.TheLoaiId" 
+                                                   class="btn btn-outline-warning btn-sm" title="Chỉnh sửa">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                @if (!theLoai.TaiNguyens.Any())
+                                                {
+                                                    <a asp-action="Delete" asp-route-id="@theLoai.TheLoaiId" 
+                                                       class="btn btn-outline-danger btn-sm delete-btn" 
+                                                       title="Xóa thể loại"
+                                                       data-theloai-name="@theLoai.TenTheLoai">
+                                                        <i class="fas fa-trash"></i>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    <button class="btn btn-outline-secondary btn-sm" disabled 
+                                                            title="Không thể xóa - đang có sách thuộc thể loại này">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body text-center py-5">
+                                <i class="fas fa-tags fa-4x text-muted mb-4"></i>
+                                <h4 class="text-muted mb-3">Không tìm thấy thể loại nào</h4>
+                                <p class="text-muted mb-4">Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc để tìm kiếm thể loại khác</p>
+                                @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                                {
+                                    <a asp-action="Create" class="btn btn-primary">
+                                        <i class="fas fa-plus me-2"></i>Thêm thể loại đầu tiên
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        @if (ViewBag.CurrentPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(ViewBag.CurrentPage - 1)&keyword=@ViewBag.CurrentKeyword&trangThai=@ViewBag.CurrentTrangThai">
+                                    <i class="fas fa-chevron-left me-1"></i>Trước
+                                </a>
+                            </li>
+                        }
+                        
+                        @for (int i = Math.Max(1, ViewBag.CurrentPage - 2); i <= Math.Min(ViewBag.TotalPages, ViewBag.CurrentPage + 2); i++)
+                        {
+                            <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                <a class="page-link" href="?page=@i&keyword=@ViewBag.CurrentKeyword&trangThai=@ViewBag.CurrentTrangThai">@i</a>
+                            </li>
+                        }
+                        
+                        @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                        {
+                            <li class="page-item">
+                                <a class="page-link" href="?page=@(ViewBag.CurrentPage + 1)&keyword=@ViewBag.CurrentKeyword&trangThai=@ViewBag.CurrentTrangThai">
+                                    Sau<i class="fas fa-chevron-right ms-1"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-3">
+            <!-- Statistics Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-gradient-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Thống kê
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-primary mb-1">@Model.Count()</h4>
+                                <small class="text-muted">Tổng thể loại</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success mb-1">@Model.Count(t => t.TrangThai)</h4>
+                            <small class="text-muted">Đang hoạt động</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            @Model.Count(t => !t.TrangThai) thể loại tạm ngưng
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>Hướng dẫn
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Thể loại giúp phân loại sách</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Có thể tạm ngưng thể loại</small>
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                            <small>Không thể xóa thể loại có sách</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 5000);
+
+        // Xác nhận xóa thể loại
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const theLoaiName = this.getAttribute('data-theloai-name');
+                    const message = `Bạn có chắc chắn muốn xóa thể loại "${theLoaiName}"?\n\n` +
+                                  `⚠️ CẢNH BÁO:\n` +
+                                  `• Hành động này không thể hoàn tác\n` +
+                                  `• Thể loại sẽ bị xóa vĩnh viễn\n` +
+                                  `• Dữ liệu sẽ bị mất hoàn toàn\n\n` +
+                                  `Nhấn "OK" để xác nhận xóa hoặc "Cancel" để hủy.`;
+                    
+                    if (!confirm(message)) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+            });
+        });
+    </script>
+
+    <style>
+        .category-card {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.15) !important;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+        }
+
+        .bg-gradient-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+
+        .card-header {
+            border: none;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-group .btn {
+            margin-left: 0.25rem;
+        }
+
+        .pagination .page-link {
+            border-radius: 8px;
+            margin: 0 0.25rem;
+        }
+
+        .pagination .page-link:hover {
+            background-color: #3498db;
+            border-color: #3498db;
+            color: white;
+        }
+
+        .pagination .page-item.active .page-link {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+    </style>
+} 

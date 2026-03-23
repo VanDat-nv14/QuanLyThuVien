@@ -1,0 +1,223 @@
+@model IEnumerable<ThuVien.Models.LichSuMuonTra>
+
+@{
+    ViewData["Title"] = "Báo cáo lịch sử mượn trả";
+    ViewData["Description"] = "Báo cáo chi tiết về lịch sử mượn trả sách, bao gồm thống kê trạng thái và thông tin chi tiết của từng giao dịch.";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-history text-info"></i> Báo cáo lịch sử mượn trả
+                </h1>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-filter text-info"></i> Bộ lọc
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="tuNgay" class="form-label">Từ ngày</label>
+                            <input type="date" class="form-control" id="tuNgay" name="tuNgay" 
+                                   value="@(ViewBag.TuNgay?.ToString("yyyy-MM-dd"))">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="denNgay" class="form-label">Đến ngày</label>
+                            <input type="date" class="form-control" id="denNgay" name="denNgay" 
+                                   value="@(ViewBag.DenNgay?.ToString("yyyy-MM-dd"))">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="trangThai" class="form-label">Trạng thái</label>
+                            <select class="form-select" id="trangThai" name="trangThai">
+                                <option value="">Tất cả</option>
+                                <option value="1" selected="@(ViewBag.TrangThai == ThuVien.Models.TrangThaiMuonTra.DangMuon)">Đang mượn</option>
+                                <option value="2" selected="@(ViewBag.TrangThai == ThuVien.Models.TrangThaiMuonTra.DaTra)">Đã trả</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-info">
+                                    <i class="fas fa-search"></i> Lọc
+                                </button>
+                                <a asp-action="LichSuMuonTra" class="btn btn-outline-secondary">
+                                    <i class="fas fa-refresh"></i> Làm mới
+                                </a>
+                                <a asp-action="XuatBaoCao" asp-route-loaiBaoCao="lichsumuontra" 
+                                   asp-route-tuNgay="@ViewBag.TuNgay" asp-route-denNgay="@ViewBag.DenNgay" 
+                                   class="btn btn-primary">
+                                    <i class="fas fa-download"></i> Xuất CSV
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-primary mb-1">@Model.Count()</h5>
+                    <p class="text-muted mb-0">Tổng số giao dịch</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-warning mb-1">@Model.Count(ls => ls.TrangThai == ThuVien.Models.TrangThaiMuonTra.DangMuon)</h5>
+                    <p class="text-muted mb-0">Đang mượn</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-success mb-1">@Model.Count(ls => ls.TrangThai == ThuVien.Models.TrangThaiMuonTra.DaTra)</h5>
+                    <p class="text-muted mb-0">Đã trả</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-danger mb-1">@Model.Count(ls => ls.TienPhat > 0)</h5>
+                    <p class="text-muted mb-0">Có phạt</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-table text-info"></i> Danh sách lịch sử mượn trả
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã LS</th>
+                                        <th>Độc giả</th>
+                                        <th>Tài nguyên</th>
+                                        <th>Số lượng</th>
+                                        <th>Ngày mượn</th>
+                                        <th>Ngày trả dự kiến</th>
+                                        <th>Ngày trả thực tế</th>
+                                        <th>Trạng thái</th>
+                                        <th>Phí phạt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var lichSu in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-secondary">@lichSu.LichSuId</span>
+                                            </td>
+                                            <td>
+                                                <strong>@lichSu.DocGia.TaiKhoan.HoTen</strong>
+                                                <br><small class="text-muted">@lichSu.DocGia.MaDocGia</small>
+                                            </td>
+                                            <td>
+                                                <strong>@lichSu.TaiNguyen.TenTaiNguyen</strong>
+                                                <br><small class="text-muted">@lichSu.TaiNguyen.TacGia</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@lichSu.SoLuong</span>
+                                            </td>
+                                            <td>@lichSu.NgayMuon.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>@lichSu.NgayTraDuKien.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @if (lichSu.NgayTraThucTe.HasValue)
+                                                {
+                                                    @lichSu.NgayTraThucTe.Value.ToString("dd/MM/yyyy HH:mm")
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">Chưa trả</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @switch (lichSu.TrangThai)
+                                                {
+                                                    case ThuVien.Models.TrangThaiMuonTra.DangMuon:
+                                                        <span class="badge bg-warning">Đang mượn</span>
+                                                        break;
+                                                    case ThuVien.Models.TrangThaiMuonTra.DaTra:
+                                                        <span class="badge bg-success">Đã trả</span>
+                                                        break;
+
+                                                    default:
+                                                        <span class="badge bg-secondary">@lichSu.TrangThai</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (lichSu.TienPhat.HasValue && lichSu.TienPhat > 0)
+                                                {
+                                                    <span class="text-danger fw-bold">@lichSu.TienPhat.Value.ToString("N0") VNĐ</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">0 VNĐ</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Không tìm thấy lịch sử nào</h5>
+                            <p class="text-muted">Thử thay đổi bộ lọc để tìm kiếm</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style> 

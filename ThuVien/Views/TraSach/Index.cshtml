@@ -1,0 +1,510 @@
+@model List<LichSuMuonTra>
+@{
+    ViewData["Title"] = "Quản lý trả sách";
+    var thongKe = ViewBag.ThongKe as dynamic;
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-book-open text-primary"></i> Quản lý trả sách
+            </h1>
+            <div class="text-muted">
+                <i class="fas fa-clock"></i> <span id="currentTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê -->
+@if (thongKe != null)
+{
+    <div class="row mb-4">
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-primary mb-1">@thongKe.TongMuonTra</h5>
+                    <small class="text-muted">Tổng mượn trả</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-warning mb-1">@thongKe.DangMuon</h5>
+                    <small class="text-muted">Đang mượn</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-success mb-1">@thongKe.DaTra</h5>
+                    <small class="text-muted">Đã trả</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-danger mb-1">@thongKe.QuaHan</h5>
+                    <small class="text-muted">Quá hạn</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-dark mb-1">@thongKe.MatSach</h5>
+                    <small class="text-muted">Mất sách</small>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Bộ lọc -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Trạng thái</label>
+                <select name="trangThai" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="1" selected="@(ViewBag.CurrentTrangThai == TrangThaiMuonTra.DangMuon)">Đang mượn</option>
+                    <option value="2" selected="@(ViewBag.CurrentTrangThai == TrangThaiMuonTra.DaTra)">Đã trả</option>
+                    <option value="3" selected="@(ViewBag.CurrentTrangThai == TrangThaiMuonTra.QuaHan)">Quá hạn</option>
+                    <option value="4" selected="@(ViewBag.CurrentTrangThai == TrangThaiMuonTra.MatSach)">Mất sách</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Từ ngày</label>
+                <input type="date" name="tuNgay" class="form-control" value="@(ViewBag.TuNgay?.ToString("yyyy-MM-dd"))">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Đến ngày</label>
+                <input type="date" name="denNgay" class="form-control" value="@(ViewBag.DenNgay?.ToString("yyyy-MM-dd"))">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search"></i> Lọc
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Xóa bộ lọc
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Danh sách mượn trả -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light">
+        <h6 class="mb-0">
+            <i class="fas fa-list"></i> Danh sách mượn trả (@Model.Count)
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Độc giả</th>
+                            <th>Tài nguyên</th>
+                            <th>Ngày mượn</th>
+                            <th>Ngày trả dự kiến</th>
+                            <th>Trạng thái</th>
+                            <th>Phí phạt</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lichSu in Model)
+                        {
+                            var isQuaHan = lichSu.TrangThai == TrangThaiMuonTra.DangMuon && lichSu.NgayTraDuKien.Date < DateTime.Today;
+                            var trangThaiClass = lichSu.TrangThai switch
+                            {
+                                TrangThaiMuonTra.DangMuon => isQuaHan ? "text-danger" : "text-warning",
+                                TrangThaiMuonTra.DaTra => "text-success",
+                                TrangThaiMuonTra.MatSach => "text-dark",
+                                _ => "text-muted"
+                            };
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-2">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@lichSu.DocGia.TaiKhoan.HoTen</div>
+                                            <small class="text-muted">@lichSu.DocGia.MaDocGia</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <div class="fw-bold">@lichSu.TaiNguyen.TenTaiNguyen</div>
+                                        <small class="text-muted">@lichSu.TaiNguyen.TheLoai.TenTheLoai</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>@lichSu.NgayMuon.ToString("dd/MM/yyyy")</div>
+                                    <small class="text-muted">@lichSu.SoLuong cuốn</small>
+                                </td>
+                                <td>
+                                    <div class="@(isQuaHan ? "text-danger" : "")">@lichSu.NgayTraDuKien.ToString("dd/MM/yyyy")</div>
+                                    @if (isQuaHan)
+                                    {
+                                        var soNgayQuaHan = (DateTime.Today - lichSu.NgayTraDuKien.Date).Days;
+                                        <small class="text-danger">Quá hạn @soNgayQuaHan ngày</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge @(lichSu.TrangThai switch {
+                                        TrangThaiMuonTra.DangMuon => isQuaHan ? "bg-danger" : "bg-warning",
+                                        TrangThaiMuonTra.DaTra => "bg-success",
+                                        TrangThaiMuonTra.MatSach => "bg-dark",
+                                        _ => "bg-secondary"
+                                    })">
+                                        @(lichSu.TrangThai switch {
+                                            TrangThaiMuonTra.DangMuon => isQuaHan ? "Quá hạn" : "Đang mượn",
+                                            TrangThaiMuonTra.DaTra => "Đã trả",
+                                            TrangThaiMuonTra.MatSach => "Mất sách",
+                                            _ => "Khác"
+                                        })
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (lichSu.TienPhat.HasValue && lichSu.TienPhat > 0)
+                                    {
+                                        <span class="text-danger fw-bold">@lichSu.TienPhat.Value.ToString("N0") VNĐ</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (lichSu.TrangThai == TrangThaiMuonTra.DangMuon)
+                                    {
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-success" 
+                                                    onclick="xacNhanTra(@lichSu.LichSuId, @lichSu.SoLuong)">
+                                                <i class="fas fa-check"></i> Trả sách
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger" 
+                                                    onclick="baoMatSach(@lichSu.LichSuId)">
+                                                <i class="fas fa-times"></i> Mất sách
+                                            </button>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <a href="@Url.Action("ChiTiet", new { id = lichSu.LichSuId })" 
+                                           class="btn btn-outline-info btn-sm">
+                                            <i class="fas fa-eye"></i> Chi tiết
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Không có lịch sử mượn trả nào</h5>
+                <p class="text-muted">Không tìm thấy lịch sử mượn trả nào phù hợp với bộ lọc</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal trả sách -->
+<div class="modal fade" id="traSachModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Xác nhận trả sách</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Số lượng trả</label>
+                    <input type="number" id="soLuongTra" class="form-control" min="1" value="1">
+                    <small class="text-muted">Số lượng tối đa: <span id="soLuongToiDa">1</span></small>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea id="ghiChuTra" class="form-control" rows="3" placeholder="Ghi chú khi trả sách..."></textarea>
+                </div>
+                <div class="mb-3">
+                    <div class="alert alert-info" id="thongTinPhat" style="display: none;">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="thongTinPhatText"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="coPhat">
+                        <label class="form-check-label" for="coPhat">
+                            Có phạt bổ sung
+                        </label>
+                    </div>
+                </div>
+                <div class="mb-3" id="tienPhatGroup" style="display: none;">
+                    <label class="form-label">Số tiền phạt bổ sung (VNĐ)</label>
+                    <input type="number" id="tienPhat" class="form-control" min="0" value="0">
+                </div>
+                <div class="mb-3">
+                    <div class="alert alert-warning" id="tongPhat" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Tổng phí phạt: <span id="tongPhatText">0</span> VNĐ</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success" onclick="xacNhanTraSach()">
+                    <i class="fas fa-check"></i> Xác nhận trả
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal báo mất sách -->
+<div class="modal fade" id="matSachModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Báo mất sách</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Lưu ý:</strong> Khi báo mất sách, độc giả sẽ bị phạt bằng giá trị sách + phí phạt 50,000 VNĐ.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Lý do mất sách <span class="text-danger">*</span></label>
+                    <textarea id="lyDoMatSach" class="form-control" rows="3" placeholder="Nhập lý do mất sách..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" onclick="xacNhanMatSach()">
+                    <i class="fas fa-times"></i> Báo mất sách
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentLichSuId = null;
+    let currentSoLuong = 1;
+    let tienPhatTuDong = 0;
+
+    function xacNhanTra(lichSuId, soLuong) {
+        currentLichSuId = lichSuId;
+        currentSoLuong = soLuong;
+        
+        const elSoLuongTra = document.getElementById('soLuongTra');
+        if (elSoLuongTra) elSoLuongTra.value = soLuong;
+        
+        const elSoLuongToiDa = document.getElementById('soLuongToiDa');
+        if (elSoLuongToiDa) elSoLuongToiDa.textContent = soLuong;
+        
+        const elGhiChuTra = document.getElementById('ghiChuTra');
+        if (elGhiChuTra) elGhiChuTra.value = '';
+        
+        const elCoPhat = document.getElementById('coPhat');
+        if (elCoPhat) elCoPhat.checked = false;
+        
+        const elTienPhat = document.getElementById('tienPhat');
+        if (elTienPhat) elTienPhat.value = '0';
+        
+        const elTienPhatGroup = document.getElementById('tienPhatGroup');
+        if (elTienPhatGroup) elTienPhatGroup.style.display = 'none';
+        
+        const elThongTinPhat = document.getElementById('thongTinPhat');
+        if (elThongTinPhat) elThongTinPhat.style.display = 'none';
+        
+        const elTongPhat = document.getElementById('tongPhat');
+        if (elTongPhat) elTongPhat.style.display = 'none';
+        
+        // Tính phí phạt tự động
+        tinhPhatTuDong(lichSuId);
+        
+        new bootstrap.Modal(document.getElementById('traSachModal')).show();
+    }
+
+    function tinhPhatTuDong(lichSuId) {
+        fetch(`@Url.Action("TinhPhat", "TraSach")/${lichSuId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    tienPhatTuDong = data.tienPhat;
+                    if (data.soNgayQuaHan > 0) {
+                        const elThongTinPhat = document.getElementById('thongTinPhat');
+                        if (elThongTinPhat) elThongTinPhat.style.display = 'block';
+                        
+                        const elThongTinPhatText = document.getElementById('thongTinPhatText');
+                        if (elThongTinPhatText) {
+                            elThongTinPhatText.textContent = 
+                                `Sách quá hạn ${data.soNgayQuaHan} ngày (từ ${data.ngayTraDuKien}). Phí phạt tự động: ${data.tienPhat.toLocaleString()} VNĐ`;
+                        }
+                    }
+                    capNhatTongPhat();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+    }
+
+    function baoMatSach(lichSuId) {
+        currentLichSuId = lichSuId;
+        document.getElementById('lyDoMatSach').value = '';
+        new bootstrap.Modal(document.getElementById('matSachModal')).show();
+    }
+
+    function capNhatTongPhat() {
+        const tienPhatBoSung = parseFloat(document.getElementById('tienPhat').value) || 0;
+        const tongPhat = tienPhatTuDong + tienPhatBoSung;
+        
+        const elTongPhat = document.getElementById('tongPhat');
+        const elTongPhatText = document.getElementById('tongPhatText');
+        
+        if (tongPhat > 0) {
+            if (elTongPhat) elTongPhat.style.display = 'block';
+            if (elTongPhatText) elTongPhatText.textContent = tongPhat.toLocaleString();
+        } else {
+            if (elTongPhat) elTongPhat.style.display = 'none';
+        }
+    }
+
+    function xacNhanTraSach() {
+        const soLuongTra = parseInt(document.getElementById('soLuongTra').value);
+        const ghiChu = document.getElementById('ghiChuTra').value.trim();
+        const coPhat = document.getElementById('coPhat').checked;
+        const tienPhat = coPhat ? parseFloat(document.getElementById('tienPhat').value) : 0;
+
+        if (soLuongTra < 1) {
+            toastr.error('Số lượng trả phải lớn hơn 0');
+            return;
+        }
+
+        if (soLuongTra > currentSoLuong) {
+            toastr.error('Số lượng trả không được vượt quá số lượng đã mượn');
+            return;
+        }
+
+        fetch('@Url.Action("XacNhanTra", "TraSach")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: JSON.stringify({
+                lichSuMuonTraId: currentLichSuId,
+                soLuongTra: soLuongTra,
+                ghiChu: ghiChu,
+                coPhat: coPhat,
+                tienPhat: tienPhat
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                toastr.success(data.message);
+                if (data.tienPhat > 0) {
+                    toastr.warning(`Phí phạt: ${data.tienPhat.toLocaleString()} VNĐ`);
+                }
+                bootstrap.Modal.getInstance(document.getElementById('traSachModal')).hide();
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                toastr.error(data.message);
+            }
+        })
+        .catch(error => {
+            toastr.error('Có lỗi xảy ra');
+            console.error('Error:', error);
+        });
+    }
+
+    function xacNhanMatSach() {
+        const lyDo = document.getElementById('lyDoMatSach').value.trim();
+        if (!lyDo) {
+            toastr.error('Vui lòng nhập lý do mất sách');
+            return;
+        }
+
+        fetch('@Url.Action("BaoMatSach", "TraSach")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: JSON.stringify({
+                id: currentLichSuId,
+                lyDo: lyDo
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                toastr.success(data.message);
+                if (data.tienPhat > 0) {
+                    toastr.warning(`Phí phạt: ${data.tienPhat.toLocaleString()} VNĐ`);
+                }
+                bootstrap.Modal.getInstance(document.getElementById('matSachModal')).hide();
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                toastr.error(data.message);
+            }
+        })
+        .catch(error => {
+            toastr.error('Có lỗi xảy ra');
+            console.error('Error:', error);
+        });
+    }
+
+    // Hiển thị/ẩn trường tiền phạt
+    document.getElementById('coPhat').addEventListener('change', function() {
+        const tienPhatGroup = document.getElementById('tienPhatGroup');
+        tienPhatGroup.style.display = this.checked ? 'block' : 'none';
+        capNhatTongPhat();
+    });
+
+    // Cập nhật tổng phạt khi thay đổi tiền phạt
+    document.getElementById('tienPhat').addEventListener('input', function() {
+        capNhatTongPhat();
+    });
+
+    // Validation số lượng trả
+    document.getElementById('soLuongTra').addEventListener('input', function() {
+        const value = parseInt(this.value);
+        const max = currentSoLuong;
+        
+        if (value > max) {
+            this.value = max;
+            toastr.warning(`Số lượng tối đa là ${max}`);
+        }
+    });
+
+    // Auto refresh every 30 seconds
+    setInterval(() => {
+        location.reload();
+    }, 30000);
+</script>
+} 

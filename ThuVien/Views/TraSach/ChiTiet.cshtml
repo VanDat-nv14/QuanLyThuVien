@@ -1,0 +1,315 @@
+@model ThuVien.Models.LichSuMuonTra
+
+@{
+    ViewData["Title"] = "Chi tiết lịch sử mượn trả";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-history"></i> Chi tiết lịch sử mượn trả
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Thông tin tài nguyên -->
+                        <div class="col-md-6">
+                            <div class="card border-primary">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-book"></i> Thông tin tài nguyên
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            @if (!string.IsNullOrEmpty(Model.TaiNguyen.HinhAnh))
+                                            {
+                                                <img src="@Model.TaiNguyen.HinhAnh" 
+                                                     alt="@Model.TaiNguyen.TenTaiNguyen" 
+                                                     class="img-fluid rounded"
+                                                     style="max-height: 200px; width: 100%; object-fit: cover;">
+                                            }
+                                            else
+                                            {
+                                                <div class="text-center p-4 bg-light rounded">
+                                                    <i class="fas fa-book fa-3x text-muted"></i>
+                                                    <p class="text-muted mt-2">Không có hình ảnh</p>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="col-md-8">
+                                            <h6 class="fw-bold">@Model.TaiNguyen.TenTaiNguyen</h6>
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-user"></i> <strong>Tác giả:</strong> @Model.TaiNguyen.TacGia
+                                            </p>
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-tag"></i> <strong>Thể loại:</strong> @(Model.TaiNguyen.TheLoai?.TenTheLoai ?? "Chưa phân loại")
+                                            </p>
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-building"></i> <strong>NXB:</strong> @Model.TaiNguyen.NhaXuatBan
+                                            </p>
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-calendar"></i> <strong>Năm XB:</strong> @Model.TaiNguyen.NamXuatBan
+                                            </p>
+                                            <p class="text-muted mb-0">
+                                                <i class="fas fa-box"></i> <strong>Số lượng mượn:</strong> @Model.SoLuong
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thông tin độc giả -->
+                        <div class="col-md-6">
+                            <div class="card border-info">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-user"></i> Thông tin độc giả
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <h6 class="fw-bold">@Model.DocGia.TaiKhoan.HoTen</h6>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-id-card"></i> <strong>Mã độc giả:</strong> @Model.DocGia.MaDocGia
+                                    </p>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-envelope"></i> <strong>Email:</strong> @Model.DocGia.TaiKhoan.Email
+                                    </p>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-phone"></i> <strong>Số điện thoại:</strong> @Model.DocGia.SoDienThoai
+                                    </p>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-map-marker-alt"></i> <strong>Địa chỉ:</strong> @Model.DocGia.DiaChi
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thông tin mượn trả -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="card border-success">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-calendar-alt"></i> Thông tin mượn trả
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="fw-bold text-primary">Thông tin mượn</h6>
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-calendar-plus"></i> <strong>Ngày mượn:</strong> 
+                                                @Model.NgayMuon.ToString("dd/MM/yyyy HH:mm")
+                                            </p>
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-calendar-check"></i> <strong>Ngày trả dự kiến:</strong> 
+                                                @Model.NgayTraDuKien.ToString("dd/MM/yyyy")
+                                            </p>
+                                            @if (Model.ThuThuChoMuon != null)
+                                            {
+                                                <p class="text-muted mb-0">
+                                                    <i class="fas fa-user-tie"></i> <strong>Thủ thư cho mượn:</strong> 
+                                                    @Model.ThuThuChoMuon.TaiKhoan.HoTen
+                                                </p>
+                                            }
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="fw-bold text-success">Thông tin trả</h6>
+                                            @if (Model.TrangThai == ThuVien.Models.TrangThaiMuonTra.DaTra)
+                                            {
+                                                <p class="text-muted mb-1">
+                                                    <i class="fas fa-calendar-minus"></i> <strong>Ngày trả thực tế:</strong> 
+                                                    @Model.NgayTraThucTe?.ToString("dd/MM/yyyy HH:mm")
+                                                </p>
+                                                @if (Model.ThuThuNhanTra != null)
+                                                {
+                                                    <p class="text-muted mb-1">
+                                                        <i class="fas fa-user-tie"></i> <strong>Thủ thư nhận trả:</strong> 
+                                                        @Model.ThuThuNhanTra.TaiKhoan.HoTen
+                                                    </p>
+                                                }
+                                                @if (Model.TienPhat.HasValue && Model.TienPhat > 0)
+                                                {
+                                                    <p class="text-danger mb-0">
+                                                        <i class="fas fa-exclamation-triangle"></i> <strong>Phí phạt:</strong> 
+                                                        @Model.TienPhat.Value.ToString("N0") VNĐ
+                                                    </p>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <p class="text-muted mb-0">
+                                                    <i class="fas fa-clock"></i> <strong>Trạng thái:</strong> 
+                                                    <span class="badge bg-warning">Đang mượn</span>
+                                                </p>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ghi chú -->
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="card border-warning">
+                                    <div class="card-header bg-light">
+                                        <h5 class="mb-0">
+                                            <i class="fas fa-sticky-note"></i> Ghi chú
+                                        </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-0">@Model.GhiChu</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Nút hành động -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i> Quay lại
+                                </a>
+                                
+                                @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                                {
+                                    @if (Model.TrangThai == ThuVien.Models.TrangThaiMuonTra.DangMuon)
+                                    {
+                                        <button type="button" class="btn btn-success" onclick="showTraSachModal(@Model.LichSuId)">
+                                            <i class="fas fa-check"></i> Xác nhận trả sách
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal trả sách -->
+<div class="modal fade" id="traSachModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-check"></i> Xác nhận trả sách
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="traSachForm">
+                    <input type="hidden" id="lichSuId" value="@Model.LichSuId">
+                    
+                    <div class="mb-3">
+                        <label for="soLuongTra" class="form-label">Số lượng trả</label>
+                        <input type="number" class="form-control" id="soLuongTra" 
+                               min="1" max="@Model.SoLuong" value="@Model.SoLuong" required>
+                        <div class="form-text">Tối đa: @Model.SoLuong cuốn</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="ghiChu" class="form-label">Ghi chú (tùy chọn)</label>
+                        <textarea class="form-control" id="ghiChu" rows="3" 
+                                  placeholder="Nhập ghi chú nếu cần..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="coPhat">
+                            <label class="form-check-label" for="coPhat">
+                                Có phạt (nếu quá hạn)
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="tienPhatGroup" style="display: none;">
+                        <label for="tienPhat" class="form-label">Số tiền phạt (VNĐ)</label>
+                        <input type="number" class="form-control" id="tienPhat" min="0" step="1000">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Hủy bỏ
+                </button>
+                <button type="button" class="btn btn-success" onclick="xacNhanTraSach()">
+                    <i class="fas fa-check"></i> Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showTraSachModal(lichSuId) {
+            $('#traSachModal').modal('show');
+        }
+        
+        function xacNhanTraSach() {
+            const lichSuId = $('#lichSuId').val();
+            const soLuongTra = parseInt($('#soLuongTra').val());
+            const ghiChu = $('#ghiChu').val();
+            const coPhat = $('#coPhat').is(':checked');
+            const tienPhat = coPhat ? parseFloat($('#tienPhat').val()) || 0 : 0;
+            
+            if (soLuongTra <= 0 || soLuongTra > @Model.SoLuong) {
+                alert('Số lượng trả không hợp lệ!');
+                return;
+            }
+            
+            const data = {
+                lichSuMuonTraId: lichSuId,
+                soLuongTra: soLuongTra,
+                ghiChu: ghiChu,
+                coPhat: coPhat,
+                tienPhat: tienPhat
+            };
+            
+            $.ajax({
+                url: '@Url.Action("XacNhanTra", "TraSach")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        alert('Trả sách thành công!');
+                        window.location.reload();
+                    } else {
+                        alert('Lỗi: ' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('Có lỗi xảy ra khi trả sách!');
+                }
+            });
+        }
+        
+        $(document).ready(function() {
+            $('#coPhat').change(function() {
+                if ($(this).is(':checked')) {
+                    $('#tienPhatGroup').show();
+                } else {
+                    $('#tienPhatGroup').hide();
+                    $('#tienPhat').val('');
+                }
+            });
+        });
+    </script>
+} 

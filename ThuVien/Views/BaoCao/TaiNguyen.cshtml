@@ -1,0 +1,208 @@
+@model IEnumerable<ThuVien.Models.TaiNguyen>
+
+@{
+    ViewData["Title"] = "Báo cáo tài nguyên";
+    ViewData["Description"] = "Báo cáo chi tiết về tài nguyên thư viện, bao gồm thống kê số lượng, trạng thái và thông tin chi tiết của từng tài nguyên.";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-books text-primary"></i> Báo cáo tài nguyên
+                </h1>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-filter text-primary"></i> Bộ lọc
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="tuNgay" class="form-label">Từ ngày</label>
+                            <input type="date" class="form-control" id="tuNgay" name="tuNgay" 
+                                   value="@(ViewBag.TuNgay?.ToString("yyyy-MM-dd"))">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="denNgay" class="form-label">Đến ngày</label>
+                            <input type="date" class="form-control" id="denNgay" name="denNgay" 
+                                   value="@(ViewBag.DenNgay?.ToString("yyyy-MM-dd"))">
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Lọc
+                                </button>
+                                <a asp-action="TaiNguyen" class="btn btn-outline-secondary">
+                                    <i class="fas fa-refresh"></i> Làm mới
+                                </a>
+                                <a asp-action="XuatBaoCao" asp-route-loaiBaoCao="tainguyen" 
+                                   asp-route-tuNgay="@ViewBag.TuNgay" asp-route-denNgay="@ViewBag.DenNgay" 
+                                   class="btn btn-success">
+                                    <i class="fas fa-download"></i> Xuất CSV
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-primary mb-1">@Model.Count()</h5>
+                    <p class="text-muted mb-0">Tổng số tài nguyên</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-success mb-1">@Model.Count(tn => tn.TrangThai)</h5>
+                    <p class="text-muted mb-0">Đang hoạt động</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-warning mb-1">@Model.Count(tn => tn.SoLuongCoSan <= 5 && tn.SoLuongCoSan > 0)</h5>
+                    <p class="text-muted mb-0">Sắp hết</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h5 class="fw-bold text-danger mb-1">@Model.Count(tn => tn.SoLuongCoSan == 0)</h5>
+                    <p class="text-muted mb-0">Hết hàng</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-table text-primary"></i> Danh sách tài nguyên
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mã TN</th>
+                                        <th>Tên tài nguyên</th>
+                                        <th>Tác giả</th>
+                                        <th>Thể loại</th>
+                                        <th>NXB</th>
+                                        <th>Năm XB</th>
+                                        <th>Số lượng</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày thêm</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var taiNguyen in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-secondary">@taiNguyen.MaTaiNguyen</span>
+                                            </td>
+                                            <td>
+                                                <strong>@taiNguyen.TenTaiNguyen</strong>
+                                                @if (!string.IsNullOrEmpty(taiNguyen.ISBN))
+                                                {
+                                                    <br><small class="text-muted">ISBN: @taiNguyen.ISBN</small>
+                                                }
+                                            </td>
+                                            <td>@taiNguyen.TacGia</td>
+                                            <td>
+                                                <span class="badge bg-info">@(taiNguyen.TheLoai?.TenTheLoai ?? "Chưa phân loại")</span>
+                                            </td>
+                                            <td>@taiNguyen.NhaXuatBan</td>
+                                            <td>@taiNguyen.NamXuatBan</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <span class="me-2">@taiNguyen.SoLuongCoSan/@taiNguyen.SoLuongTong</span>
+                                                    @if (taiNguyen.SoLuongCoSan == 0)
+                                                    {
+                                                        <span class="badge bg-danger">Hết</span>
+                                                    }
+                                                    else if (taiNguyen.SoLuongCoSan <= 5)
+                                                    {
+                                                        <span class="badge bg-warning">Sắp hết</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success">Có sẵn</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @if (taiNguyen.TrangThai)
+                                                {
+                                                    <span class="badge bg-success">Hoạt động</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">Không hoạt động</span>
+                                                }
+                                            </td>
+                                            <td>@taiNguyen.NgayThem.ToString("dd/MM/yyyy")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Không tìm thấy tài nguyên nào</h5>
+                            <p class="text-muted">Thử thay đổi bộ lọc để tìm kiếm</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table th {
+    font-weight: 600;
+    background-color: #f8f9fa;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+</style> 

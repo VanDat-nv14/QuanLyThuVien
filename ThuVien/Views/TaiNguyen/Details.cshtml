@@ -1,0 +1,238 @@
+@model TaiNguyen
+@{
+    ViewData["Title"] = "Chi tiết tài nguyên";
+}
+
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a asp-controller="TaiNguyen" asp-action="Index">Tài nguyên</a></li>
+                <li class="breadcrumb-item active">@Model.TenTaiNguyen</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-book text-primary"></i> @Model.TenTaiNguyen
+                    </h4>
+                    <div>
+                        @if (Model.IsOutOfStock)
+                        {
+                            <span class="badge bg-danger fs-6">Hết sách</span>
+                        }
+                        else if (Model.IsLowStock)
+                        {
+                            <span class="badge bg-warning fs-6">Sắp hết</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success fs-6">Có sẵn</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="book-image-container">
+                            @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                            {
+                                <img src="@Model.HinhAnh" alt="@Model.TenTaiNguyen" class="img-fluid rounded shadow-sm book-image">
+                            }
+                            else
+                            {
+                                <div class="book-placeholder">
+                                    <i class="fas fa-book fa-5x text-primary mb-3"></i>
+                                    <p class="text-muted">Không có hình ảnh</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-8">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th class="fw-bold text-muted" style="width: 35%;">
+                                    <i class="fas fa-tag me-2"></i>Mã tài nguyên:
+                                </th>
+                                <td>@Model.MaTaiNguyen</td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-muted">
+                                    <i class="fas fa-user me-2"></i>Tác giả:
+                                </th>
+                                <td>@Model.TacGia</td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-muted">
+                                    <i class="fas fa-building me-2"></i>Nhà xuất bản:
+                                </th>
+                                <td>@Model.NhaXuatBan</td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-muted">
+                                    <i class="fas fa-calendar me-2"></i>Năm xuất bản:
+                                </th>
+                                <td>@Model.NamXuatBan</td>
+                            </tr>
+                            <tr>
+                                <th class="fw-bold text-muted">
+                                    <i class="fas fa-list me-2"></i>Thể loại:
+                                </th>
+                                <td>
+                                    <span class="badge bg-primary">@Model.TheLoai.TenTheLoai</span>
+                                </td>
+                            </tr>
+                            @if (!string.IsNullOrEmpty(Model.ISBN))
+                            {
+                                <tr>
+                                    <th class="fw-bold text-muted">
+                                        <i class="fas fa-barcode me-2"></i>ISBN:
+                                    </th>
+                                    <td>@Model.ISBN</td>
+                                </tr>
+                            }
+                            <tr>
+                                <th class="fw-bold text-muted">
+                                    <i class="fas fa-clock me-2"></i>Ngày thêm:
+                                </th>
+                                <td>@Model.NgayThem.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.MoTa))
+                {
+                    <hr>
+                    <h6 class="fw-bold text-muted mb-3">
+                        <i class="fas fa-info-circle me-2"></i>Mô tả
+                    </h6>
+                    <p class="text-muted">@Model.MoTa</p>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Action Panel -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-cogs"></i> Thao tác
+                </h6>
+            </div>
+            <div class="card-body">
+                @if (User.IsInRole("DocGia"))
+                {
+                    @if (Model.IsAvailable)
+                    {
+                        <button type="button" class="btn btn-success w-100 mb-2" onclick="showDangKyModal(@Model.TaiNguyenId, '@Model.TenTaiNguyen')">
+                            <i class="fas fa-hand-paper"></i> Đăng ký mượn
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-warning w-100 mb-2" onclick="datCho(@Model.TaiNguyenId)">
+                            <i class="fas fa-bookmark"></i> Đặt chỗ
+                        </button>
+                        <small class="text-muted d-block text-center">Sẽ thông báo khi có sẵn</small>
+                    }
+                }
+                
+                @if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.TaiNguyenId" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-edit"></i> Chỉnh sửa
+                    </a>
+                    <a asp-action="Delete" asp-route-id="@Model.TaiNguyenId" class="btn btn-outline-danger w-100 mb-2">
+                        <i class="fas fa-trash"></i> Xóa tài nguyên
+                    </a>
+                }
+                
+                <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include modals from TaiNguyen/Index -->
+<!-- Modal Đăng ký mượn -->
+<div class="modal fade" id="dangKyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Đăng ký mượn sách</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="dangKyForm">
+                <div class="modal-body">
+                    <input type="hidden" id="taiNguyenId" />
+                    <div class="mb-3">
+                        <label class="form-label">Tài nguyên:</label>
+                        <p id="tenTaiNguyen" class="fw-bold"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ngayMuon" class="form-label">Ngày mượn dự kiến</label>
+                        <input type="date" class="form-control" id="ngayMuon" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ngayTra" class="form-label">Ngày trả dự kiến</label>
+                        <input type="date" class="form-control" id="ngayTra" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="soLuong" class="form-label">Số lượng</label>
+                        <input type="number" class="form-control" id="soLuong" value="1" min="1" max="3" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Đăng ký</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Cập nhật số lượng -->
+<div class="modal fade" id="updateQuantityModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật số lượng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="updateQuantityForm">
+                <div class="modal-body">
+                    <input type="hidden" id="updateTaiNguyenId" />
+                    <div class="mb-3">
+                        <label for="currentQuantity" class="form-label">Số lượng hiện tại</label>
+                        <input type="number" class="form-control" id="currentQuantity" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newQuantity" class="form-label">Số lượng mới</label>
+                        <input type="number" class="form-control" id="newQuantity" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/tai-nguyen-details.js"></script>
+}

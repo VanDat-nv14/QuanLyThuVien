@@ -1,0 +1,368 @@
+@model List<DangKyMuon>
+@{
+    ViewData["Title"] = "Quản lý đăng ký mượn sách";
+    var thongKe = ViewBag.ThongKe as dynamic;
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-clipboard-list text-primary"></i> Quản lý đăng ký mượn sách
+            </h1>
+            <div class="text-muted">
+                <i class="fas fa-clock"></i> <span id="currentTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê -->
+@if (thongKe != null)
+{
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-primary mb-1">@thongKe.TongDangKy</h5>
+                    <small class="text-muted">Tổng đăng ký</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-warning mb-1">@thongKe.ChoDuyet</h5>
+                    <small class="text-muted">Chờ duyệt</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-success mb-1">@thongKe.DaDuyet</h5>
+                    <small class="text-muted">Đã duyệt</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                    <h5 class="text-danger mb-1">@thongKe.QuaHan</h5>
+                    <small class="text-muted">Quá hạn</small>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Bộ lọc -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Trạng thái</label>
+                <select name="trangThai" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="1" selected="@(ViewBag.CurrentTrangThai == TrangThaiDangKy.ChoDuyet)">Chờ duyệt</option>
+                    <option value="2" selected="@(ViewBag.CurrentTrangThai == TrangThaiDangKy.DaDuyet)">Đã duyệt</option>
+                    <option value="3" selected="@(ViewBag.CurrentTrangThai == TrangThaiDangKy.DaTuChoi)">Từ chối</option>
+                    <option value="4" selected="@(ViewBag.CurrentTrangThai == TrangThaiDangKy.DaHuy)">Đã hủy</option>
+                    <option value="6" selected="@(ViewBag.CurrentTrangThai == TrangThaiDangKy.DaNhanSach)">Đã nhận sách</option>
+                    <option value="7" selected="@(ViewBag.CurrentTrangThai == TrangThaiDangKy.QuaHan)">Quá hạn</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Từ ngày</label>
+                <input type="date" name="tuNgay" class="form-control" value="@Context.Request.Query["tuNgay"]">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Đến ngày</label>
+                <input type="date" name="denNgay" class="form-control" value="@Context.Request.Query["denNgay"]">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Lọc
+                </button>
+                <a href="@Url.Action("QuanLy")" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Xóa bộ lọc
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Danh sách đăng ký -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light">
+        <h6 class="mb-0">
+            <i class="fas fa-list"></i> Danh sách đăng ký (@Model.Count)
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Độc giả</th>
+                            <th>Tài nguyên</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Ngày mượn DK</th>
+                            <th>Ngày trả DK</th>
+                            <th>Số lượng</th>
+                            <th>Trạng thái</th>
+                            <th>Thủ thư xử lý</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dangKy in Model)
+                        {
+                            <tr class="@(dangKy.IsOverdue ? "table-danger" : "")">
+                                <td>
+                                    <div>
+                                        <strong class="d-block">@dangKy.DocGia.TaiKhoan.HoTen</strong>
+                                        <small class="text-muted">
+                                            <i class="fas fa-id-card"></i> @dangKy.DocGia.MaDocGia
+                                            <span class="mx-2">|</span>
+                                            <i class="fas fa-phone"></i> @dangKy.DocGia.SoDienThoai
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong class="d-block">@dangKy.TaiNguyen.TenTaiNguyen</strong>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user"></i> @dangKy.TaiNguyen.TacGia
+                                            <span class="mx-2">|</span>
+                                            <i class="fas fa-tag"></i> @dangKy.TaiNguyen.TheLoai.TenTheLoai
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>@dangKy.NgayDangKy.ToString("dd/MM/yyyy HH:mm")</small>
+                                </td>
+                                <td>
+                                    <small>@dangKy.NgayMuonDuKien.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td>
+                                    <small class="@(dangKy.IsOverdue ? "text-danger fw-bold" : "")">
+                                        @dangKy.NgayTraDuKien.ToString("dd/MM/yyyy")
+                                        @if (dangKy.IsOverdue)
+                                        {
+                                            <br><span class="badge bg-danger">Quá @dangKy.DaysOverdue ngày</span>
+                                        }
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@dangKy.SoLuong</span>
+                                </td>
+                                <td>
+                                    @switch (dangKy.TrangThai)
+                                    {
+                                        case TrangThaiDangKy.ChoDuyet:
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock"></i> Chờ duyệt
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaDuyet:
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Đã duyệt
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaNhanSach:
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-book"></i> Đã nhận sách
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.QuaHan:
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> Quá hạn
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaTuChoi:
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times"></i> Từ chối
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaHuy:
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-ban"></i> Đã hủy
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (dangKy.ThuThuXuLy != null)
+                                    {
+                                        <small>
+                                            @dangKy.ThuThuXuLy.TaiKhoan.HoTen<br>
+                                            <span class="text-muted">@dangKy.NgayXuLy?.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">Chưa xử lý</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (dangKy.TrangThai == TrangThaiDangKy.ChoDuyet)
+                                    {
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-success" 
+                                                    onclick="duyetDangKy(@dangKy.DangKyMuonId)">
+                                                <i class="fas fa-check"></i> Duyệt
+                                            </button>
+                                            <button type="button" class="btn btn-outline-danger" 
+                                                    onclick="tuChoiDangKy(@dangKy.DangKyMuonId)">
+                                                <i class="fas fa-times"></i> Từ chối
+                                            </button>
+                                        </div>
+                                    }
+                                    @if (dangKy.TrangThai == TrangThaiDangKy.DaTuChoi && !string.IsNullOrEmpty(dangKy.LyDoTuChoi))
+                                    {
+                                        <button type="button" class="btn btn-outline-info btn-sm" 
+                                                onclick="showReasonModal('@dangKy.LyDoTuChoi')">
+                                            <i class="fas fa-info-circle"></i> Lý do
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Không có đăng ký nào</h5>
+                <p class="text-muted">Không tìm thấy đăng ký mượn sách nào phù hợp với bộ lọc</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal từ chối -->
+<div class="modal fade" id="tuChoiModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Từ chối đăng ký</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Lý do từ chối</label>
+                    <textarea id="lyDoTuChoi" class="form-control" rows="3" placeholder="Nhập lý do từ chối..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" onclick="xacNhanTuChoi()">
+                    <i class="fas fa-times"></i> Từ chối
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal hiển thị lý do từ chối -->
+<div class="modal fade" id="reasonModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Lý do từ chối</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="reasonContent"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let currentDangKyId = null;
+
+    function duyetDangKy(dangKyId) {
+        if (confirm('Bạn có chắc chắn muốn duyệt đăng ký này?')) {
+            fetch('@Url.Action("Duyet", "DangKy")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: `id=${dangKyId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message);
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                toastr.error('Có lỗi xảy ra');
+                console.error('Error:', error);
+            });
+        }
+    }
+
+    function tuChoiDangKy(dangKyId) {
+        currentDangKyId = dangKyId;
+        document.getElementById('lyDoTuChoi').value = '';
+        new bootstrap.Modal(document.getElementById('tuChoiModal')).show();
+    }
+
+    function xacNhanTuChoi() {
+        const lyDo = document.getElementById('lyDoTuChoi').value.trim();
+        if (!lyDo) {
+            toastr.error('Vui lòng nhập lý do từ chối');
+            return;
+        }
+
+        fetch('@Url.Action("TuChoi", "DangKy")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: `id=${currentDangKyId}&lyDo=${encodeURIComponent(lyDo)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                toastr.success(data.message);
+                bootstrap.Modal.getInstance(document.getElementById('tuChoiModal')).hide();
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                toastr.error(data.message);
+            }
+        })
+        .catch(error => {
+            toastr.error('Có lỗi xảy ra');
+            console.error('Error:', error);
+        });
+    }
+    
+    function showReasonModal(reason) {
+        document.getElementById('reasonContent').textContent = reason;
+        new bootstrap.Modal(document.getElementById('reasonModal')).show();
+    }
+    
+    // Auto refresh every 30 seconds
+    setInterval(() => {
+        location.reload();
+    }, 30000);
+</script>
+}

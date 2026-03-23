@@ -1,0 +1,158 @@
+@model EditUserViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa người dùng";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-user-edit text-warning"></i> Chỉnh sửa người dùng
+            </h1>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Thông tin người dùng</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="HoTen" class="form-label"></label>
+                                <input asp-for="HoTen" class="form-control" placeholder="Nhập họ tên đầy đủ">
+                                <span asp-validation-for="HoTen" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label"></label>
+                                <input asp-for="Email" class="form-control" placeholder="example@email.com" readonly>
+                                <small class="text-muted">Email không thể thay đổi</small>
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="VaiTro" class="form-label"></label>
+                                <select asp-for="VaiTro" asp-items="ViewBag.VaiTros" class="form-select">
+                                    <option value="">-- Chọn vai trò --</option>
+                                </select>
+                                <span asp-validation-for="VaiTro" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="TrangThai" class="form-label"></label>
+                                <div class="form-check form-switch">
+                                    <input asp-for="TrangThai" class="form-check-input" type="checkbox">
+                                    <label asp-for="TrangThai" class="form-check-label">Kích hoạt tài khoản</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="SoDienThoai" class="form-label"></label>
+                                <input asp-for="SoDienThoai" class="form-control" placeholder="Số điện thoại">
+                                <span asp-validation-for="SoDienThoai" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="DiaChi" class="form-label"></label>
+                                <input asp-for="DiaChi" class="form-control" placeholder="Địa chỉ">
+                                <span asp-validation-for="DiaChi" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Cập nhật
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Thông tin bổ sung</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-info-circle text-info"></i> Lưu ý khi chỉnh sửa</h6>
+                    <ul class="list-unstyled small">
+                        <li>Email không thể thay đổi sau khi tạo</li>
+                        <li>Thay đổi vai trò sẽ ảnh hưởng đến quyền truy cập</li>
+                        <li>Khóa tài khoản sẽ ngăn người dùng đăng nhập</li>
+                        <li>Thông tin bổ sung sẽ được cập nhật theo vai trò</li>
+                    </ul>
+                </div>
+                <div class="mb-3">
+                    <h6><i class="fas fa-shield-alt text-warning"></i> Bảo mật</h6>
+                    <ul class="list-unstyled small">
+                        <li>Mật khẩu có thể được đặt lại riêng biệt</li>
+                        <li>Lịch sử đăng nhập được ghi lại</li>
+                        <li>Thay đổi sẽ được ghi log</li>
+                    </ul>
+                </div>
+                <div>
+                    <h6><i class="fas fa-lightbulb text-success"></i> Hướng dẫn</h6>
+                    <ul class="list-unstyled small">
+                        <li>Kiểm tra kỹ thông tin trước khi cập nhật</li>
+                        <li>Thông báo cho người dùng về thay đổi quan trọng</li>
+                        <li>Backup dữ liệu trước khi thay đổi lớn</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Confirm before changing role
+        document.getElementById('VaiTro').addEventListener('change', function() {
+            const currentRole = '@Model.VaiTro';
+            const newRole = this.value;
+            
+            if (currentRole !== newRole) {
+                if (confirm(`Bạn có chắc chắn muốn thay đổi vai trò từ "${currentRole}" sang "${newRole}"? Điều này sẽ ảnh hưởng đến quyền truy cập của người dùng.`)) {
+                    // Continue with the change
+                } else {
+                    // Revert the change
+                    this.value = currentRole;
+                }
+            }
+        });
+
+        // Confirm before deactivating account
+        document.getElementById('TrangThai').addEventListener('change', function() {
+            if (!this.checked) {
+                if (!confirm('Bạn có chắc chắn muốn khóa tài khoản này? Người dùng sẽ không thể đăng nhập.')) {
+                    this.checked = true;
+                }
+            }
+        });
+    </script>
+} 

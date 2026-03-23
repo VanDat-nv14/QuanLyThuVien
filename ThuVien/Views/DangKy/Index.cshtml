@@ -1,0 +1,402 @@
+@model List<DangKyMuon>
+@{
+    ViewData["Title"] = "Đăng ký mượn sách của tôi";
+    var lichSuMuonTras = ViewBag.LichSuMuonTras as List<LichSuMuonTra> ?? new List<LichSuMuonTra>();
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-clipboard-list text-primary"></i> Đăng ký mượn sách của tôi
+            </h1>
+            <div class="text-muted">
+                <i class="fas fa-clock"></i> <span id="currentTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Status Summary -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h5 class="text-warning mb-1">@Model.Count(dk => dk.TrangThai == TrangThaiDangKy.ChoDuyet)</h5>
+                <small class="text-muted">Chờ duyệt</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h5 class="text-success mb-1">@Model.Count(dk => dk.TrangThai == TrangThaiDangKy.DaDuyet)</h5>
+                <small class="text-muted">Đã duyệt</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h5 class="text-primary mb-1">@Model.Count(dk => dk.TrangThai == TrangThaiDangKy.DaNhanSach)</h5>
+                <small class="text-muted">Đã nhận sách</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <h5 class="text-danger mb-1">@Model.Count(dk => dk.TrangThai == TrangThaiDangKy.QuaHan)</h5>
+                <small class="text-muted">Quá hạn</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Registration List -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-light">
+        <h6 class="mb-0">
+            <i class="fas fa-list"></i> Danh sách đăng ký (@Model.Count)
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tài nguyên</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Ngày mượn DK</th>
+                            <th>Ngày trả DK</th>
+                            <th>Số lượng</th>
+                            <th>Trạng thái</th>
+                            <th>Thủ thư xử lý</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dangKy in Model)
+                        {
+                            <tr class="@(dangKy.IsOverdue ? "table-danger" : "")">
+                                <td>
+                                    <div>
+                                        <strong class="d-block">@dangKy.TaiNguyen.TenTaiNguyen</strong>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user"></i> @dangKy.TaiNguyen.TacGia
+                                            <span class="mx-2">|</span>
+                                            <i class="fas fa-tag"></i> @dangKy.TaiNguyen.TheLoai.TenTheLoai
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>@dangKy.NgayDangKy.ToString("dd/MM/yyyy HH:mm")</small>
+                                </td>
+                                <td>
+                                    <small>@dangKy.NgayMuonDuKien.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td>
+                                    <small class="@(dangKy.IsOverdue ? "text-danger fw-bold" : "")">
+                                        @dangKy.NgayTraDuKien.ToString("dd/MM/yyyy")
+                                        @if (dangKy.IsOverdue)
+                                        {
+                                            <br><span class="badge bg-danger">Quá @dangKy.DaysOverdue ngày</span>
+                                        }
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@dangKy.SoLuong</span>
+                                </td>
+                                <td>
+                                    @switch (dangKy.TrangThai)
+                                    {
+                                        case TrangThaiDangKy.ChoDuyet:
+                                            <span class="badge bg-warning">
+                                                <i class="fas fa-clock"></i> Chờ duyệt
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaDuyet:
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Đã duyệt
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaNhanSach:
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-book"></i> Đã nhận sách
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.QuaHan:
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> Quá hạn
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaTuChoi:
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times"></i> Từ chối
+                                            </span>
+                                            break;
+                                        case TrangThaiDangKy.DaHuy:
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-ban"></i> Đã hủy
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (dangKy.ThuThuXuLy != null)
+                                    {
+                                        <small>
+                                            @dangKy.ThuThuXuLy.TaiKhoan.HoTen<br>
+                                            <span class="text-muted">@dangKy.NgayXuLy?.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">Chưa xử lý</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (dangKy.CanCancel)
+                                    {
+                                        <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                onclick="huyDangKy(@dangKy.DangKyMuonId)">
+                                            <i class="fas fa-times"></i> Hủy
+                                        </button>
+                                    }
+                                    @if (dangKy.CanReceive)
+                                    {
+                                        <button type="button" class="btn btn-outline-success btn-sm" 
+                                                onclick="nhanSach(@dangKy.DangKyMuonId)">
+                                            <i class="fas fa-hand-holding"></i> Nhận sách
+                                        </button>
+                                    }
+                                    @if (dangKy.TrangThai == TrangThaiDangKy.DaTuChoi && !string.IsNullOrEmpty(dangKy.LyDoTuChoi))
+                                    {
+                                        <button type="button" class="btn btn-outline-info btn-sm" 
+                                                onclick="showReasonModal('@dangKy.LyDoTuChoi')">
+                                            <i class="fas fa-info-circle"></i> Lý do
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Chưa có đăng ký mượn nào</h5>
+                <p class="text-muted">Hãy truy cập danh sách tài nguyên để đăng ký mượn sách</p>
+                <a asp-controller="TaiNguyen" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-books"></i> Xem tài nguyên
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Lịch sử mượn trả -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light">
+        <h6 class="mb-0">
+            <i class="fas fa-history"></i> Lịch sử mượn trả (@lichSuMuonTras.Count)
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        @if (lichSuMuonTras.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tài nguyên</th>
+                            <th>Ngày mượn</th>
+                            <th>Ngày trả DK</th>
+                            <th>Ngày trả TT</th>
+                            <th>Số lượng</th>
+                            <th>Trạng thái</th>
+                            <th>Phí phạt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var lichSu in lichSuMuonTras)
+                        {
+                            <tr class="@(lichSu.IsOverdue ? "table-danger" : "")">
+                                <td>
+                                    <div>
+                                        <strong class="d-block">@lichSu.TaiNguyen.TenTaiNguyen</strong>
+                                        <small class="text-muted">
+                                            <i class="fas fa-user"></i> @lichSu.TaiNguyen.TacGia
+                                            <span class="mx-2">|</span>
+                                            <i class="fas fa-tag"></i> @lichSu.TaiNguyen.TheLoai.TenTheLoai
+                                        </small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>@lichSu.NgayMuon.ToString("dd/MM/yyyy")</small>
+                                </td>
+                                <td>
+                                    <small class="@(lichSu.IsOverdue ? "text-danger fw-bold" : "")">
+                                        @lichSu.NgayTraDuKien.ToString("dd/MM/yyyy")
+                                        @if (lichSu.IsOverdue)
+                                        {
+                                            <br><span class="badge bg-danger">Quá @lichSu.DaysOverdue ngày</span>
+                                        }
+                                    </small>
+                                </td>
+                                <td>
+                                    <small>
+                                        @(lichSu.NgayTraThucTe?.ToString("dd/MM/yyyy") ?? "Chưa trả")
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">@lichSu.SoLuong</span>
+                                </td>
+                                <td>
+                                    @switch (lichSu.TrangThai)
+                                    {
+                                        case TrangThaiMuonTra.DangMuon:
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-book"></i> Đang mượn
+                                            </span>
+                                            break;
+                                        case TrangThaiMuonTra.DaTra:
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check"></i> Đã trả
+                                            </span>
+                                            break;
+                                        case TrangThaiMuonTra.QuaHan:
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> Quá hạn
+                                            </span>
+                                            break;
+                                        case TrangThaiMuonTra.MatSach:
+                                            <span class="badge bg-dark">
+                                                <i class="fas fa-times"></i> Mất sách
+                                            </span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (lichSu.TienPhat.HasValue && lichSu.TienPhat > 0)
+                                    {
+                                        <span class="badge bg-warning">
+                                            @lichSu.TienPhat.Value.ToString("N0") VNĐ
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">Chưa có lịch sử mượn trả</h5>
+                <p class="text-muted">Lịch sử mượn trả sẽ hiển thị sau khi bạn nhận sách</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal hiển thị lý do từ chối -->
+<div class="modal fade" id="reasonModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Lý do từ chối</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="reasonContent"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function huyDangKy(dangKyId) {
+        if (confirm('Bạn có chắc chắn muốn hủy đăng ký này?')) {
+            fetch('@Url.Action("Huy", "DangKy")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: `id=${dangKyId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message);
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                toastr.error('Có lỗi xảy ra');
+                console.error('Error:', error);
+            });
+        }
+    }
+
+    function nhanSach(dangKyId) {
+        if (confirm('Bạn có chắc chắn muốn nhận sách này?')) {
+            console.log('Đang gửi request nhận sách cho ID:', dangKyId);
+            
+            fetch('@Url.Action("NhanSach", "DangKy")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: `id=${dangKyId}`
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    toastr.success(data.message);
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                toastr.error('Có lỗi xảy ra khi gửi request');
+            });
+        }
+    }
+    
+    function showReasonModal(reason) {
+        document.getElementById('reasonContent').textContent = reason;
+        new bootstrap.Modal(document.getElementById('reasonModal')).show();
+    }
+    
+    // Auto refresh every 30 seconds
+    setInterval(() => {
+        location.reload();
+    }, 30000);
+</script>
+} 

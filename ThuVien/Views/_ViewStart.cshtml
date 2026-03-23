@@ -1,0 +1,15 @@
+﻿@{
+    // Chọn layout dựa trên vai trò người dùng
+    if (User.IsInRole("DocGia"))
+    {
+        Layout = "_LayoutDocGia";
+    }
+    else if (User.IsInRole("QuanTri") || User.IsInRole("ThuThu"))
+    {
+        Layout = "_LayoutAdmin";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
+}

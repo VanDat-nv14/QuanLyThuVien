@@ -1,0 +1,116 @@
+/* DocGia Theme - Xanh lá thân thiện */
+.docgia-theme {
+    background-color: #f8fffe;
+}
+
+.docgia-theme .navbar-dark {
+    background-color: #28a745 !important;
+    box-shadow: 0 2px 4px rgba(40, 167, 69, 0.1);
+}
+
+.docgia-theme .card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s ease-in-out;
+}
+
+.docgia-theme .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.15);
+}
+
+.docgia-theme .btn-primary {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.docgia-theme .btn-primary:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+
+.docgia-theme .text-primary {
+    color: #28a745 !important;
+}
+
+.docgia-theme .bg-primary {
+    background-color: #28a745 !important;
+}
+
+.docgia-theme .alert-success {
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+/* Reader-specific components */
+.docgia-theme .stats-card {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    border-radius: 15px;
+}
+
+.docgia-theme .book-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid #e9ecef;
+}
+
+.docgia-theme .book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(40, 167, 69, 0.1);
+}
+
+.docgia-theme .footer {
+    background-color: #f8f9fa !important;
+    border-top: 3px solid #28a745;
+}
+
+/* Notification improvements */
+.docgia-theme .notification-dropdown {
+    border: 2px solid #28a745;
+    border-radius: 10px;
+}
+
+.docgia-theme .dropdown-header {
+    background-color: #28a745;
+    color: white;
+    font-weight: bold;
+}
+
+/* Form styling */
+.docgia-theme .form-control:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+.docgia-theme .form-select:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+/* Badge styling */
+.docgia-theme .badge {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* Reading progress indicator */
+.docgia-theme .reading-progress {
+    background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+    height: 6px;
+    border-radius: 3px;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .docgia-theme .navbar-brand small {
+        display: none;
+    }
+    
+    .docgia-theme .card {
+        margin-bottom: 1rem;
+    }
+}

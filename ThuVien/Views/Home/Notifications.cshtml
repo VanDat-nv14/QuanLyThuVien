@@ -1,0 +1,221 @@
+@model List<ThuVien.Models.ThongBao>
+@{
+    ViewData["Title"] = "Thông báo";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell"></i> Thông báo hệ thống
+                    </h5>
+                    <div>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="markAllAsRead()">
+                            <i class="fas fa-check-double"></i> Đánh dấu đã đọc
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        <div class="notification-list">
+                            @foreach (var notification in Model)
+                            {
+                                <div class="notification-item @(!notification.DaDoc ? "unread" : "")" data-id="@notification.ThongBaoId">
+                                    <div class="d-flex">
+                                        <div class="flex-shrink-0">
+                                            <i class="@GetNotificationIcon(notification.LoaiThongBao) text-@GetNotificationColor(notification.LoaiThongBao)"></i>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="notification-title mb-1">@notification.TieuDe</h6>
+                                            <p class="notification-content text-muted mb-1">@notification.NoiDung</p>
+                                            <small class="text-muted">@FormatDateTime(notification.NgayTao)</small>
+                                        </div>
+                                        @if (!notification.DaDoc)
+                                        {
+                                            <div class="flex-shrink-0 ms-2">
+                                                <span class="badge bg-primary">Mới</span>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-bell-slash text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-3">Không có thông báo</h5>
+                            <p class="text-muted">Bạn chưa có thông báo nào.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.notification-list {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
+    transition: background-color 0.2s;
+    cursor: pointer;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.notification-item:hover {
+    background-color: #f8f9fa;
+}
+
+.notification-item.unread {
+    background-color: #e3f2fd;
+    border-left: 4px solid #0d6efd;
+}
+
+.notification-item:last-child {
+    border-bottom: none;
+}
+
+.notification-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #212529;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.notification-content {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+.notification-item i {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mark notification as read when clicked
+    document.querySelectorAll('.notification-item').forEach(item => {
+        item.addEventListener('click', function() {
+            const notificationId = this.dataset.id;
+            if (notificationId) {
+                markAsRead(notificationId);
+                this.classList.remove('unread');
+                const badge = this.querySelector('.badge');
+                if (badge) {
+                    badge.remove();
+                }
+            }
+        });
+    });
+});
+
+function markAsRead(notificationId) {
+    fetch('/Home/MarkNotificationAsRead', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+        },
+        body: JSON.stringify({ id: notificationId })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateNotificationBadge();
+        }
+    })
+    .catch(error => console.error('Error marking notification as read:', error));
+}
+
+function markAllAsRead() {
+    fetch('/Home/MarkAllNotificationsAsRead', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updateNotificationBadge();
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.classList.remove('unread');
+                const badge = item.querySelector('.badge');
+                if (badge) {
+                    badge.remove();
+                }
+            });
+        }
+    })
+    .catch(error => console.error('Error marking all notifications as read:', error));
+}
+</script>
+
+@functions {
+    private string GetNotificationIcon(LoaiThongBao loaiThongBao)
+    {
+        return loaiThongBao switch
+        {
+            LoaiThongBao.ThongTin => "fas fa-info-circle",
+            LoaiThongBao.CanhBao => "fas fa-exclamation-triangle",
+            LoaiThongBao.XacNhan => "fas fa-check-circle",
+            LoaiThongBao.NhacNho => "fas fa-bell",
+            LoaiThongBao.Loi => "fas fa-times-circle",
+            _ => "fas fa-info-circle"
+        };
+    }
+
+    private string GetNotificationColor(LoaiThongBao loaiThongBao)
+    {
+        return loaiThongBao switch
+        {
+            LoaiThongBao.ThongTin => "primary",
+            LoaiThongBao.CanhBao => "warning",
+            LoaiThongBao.XacNhan => "success",
+            LoaiThongBao.NhacNho => "info",
+            LoaiThongBao.Loi => "danger",
+            _ => "primary"
+        };
+    }
+
+    private string FormatDateTime(DateTime dateTime)
+    {
+        var now = DateTime.Now;
+        var diff = now - dateTime;
+        
+        if (diff.TotalMinutes < 1)
+        {
+            return "Vừa xong";
+        }
+        else if (diff.TotalMinutes < 60)
+        {
+            return $"{(int)diff.TotalMinutes} phút trước";
+        }
+        else if (diff.TotalHours < 24)
+        {
+            return $"{(int)diff.TotalHours} giờ trước";
+        }
+        else
+        {
+            return dateTime.ToString("dd/MM/yyyy HH:mm");
+        }
+    }
+} 

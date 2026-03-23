@@ -1,0 +1,625 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+@if (User.IsInRole("DocGia"))
+{
+    <!-- Welcome Section for Readers -->
+    <div class="welcome-section mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-6 fw-bold mb-3">
+                    <i class="fas fa-book-reader"></i> Chào mừng đến với Thư Viện Online
+                </h1>
+                <p class="lead mb-4">Khám phá kho tàng tri thức với hàng nghìn cuốn sách đa dạng</p>
+                <div class="quick-actions">
+                    <a href="@Url.Action("Index", "TaiNguyen")" class="quick-action-btn">
+                        <i class="fas fa-search"></i> Tìm sách
+                    </a>
+                    <a href="@Url.Action("Index", "DangKy")" class="quick-action-btn">
+                        <i class="fas fa-clipboard-list"></i> Đăng ký mượn
+                    </a>
+                    <a href="@Url.Action("PublicNotifications", "Home")" class="quick-action-btn">
+                        <i class="fas fa-bell"></i> Thông báo
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-books" style="font-size: 4rem; opacity: 0.8;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Books Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-star"></i> Sách nổi bật
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TaiNguyenMoiNhat.Any())
+                    {
+                        <div class="book-grid">
+                            @foreach (var taiNguyen in Model.TaiNguyenMoiNhat.Take(8))
+                            {
+                                <div class="book-card">
+                                    <div class="book-image-container">
+                                        @if (!string.IsNullOrEmpty(taiNguyen.HinhAnh))
+                                        {
+                                            <img src="@taiNguyen.HinhAnh" 
+                                                 alt="@taiNguyen.TenTaiNguyen" 
+                                                 class="book-image"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                            <div class="book-placeholder" style="display: none;">
+                                                <i class="fas fa-book"></i>
+                                                <p>Không có hình ảnh</p>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="book-placeholder">
+                                                <i class="fas fa-book"></i>
+                                                <p>Chưa có hình ảnh</p>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="book-info">
+                                        <h6 class="book-title fw-bold text-truncate" title="@taiNguyen.TenTaiNguyen">
+                                            @taiNguyen.TenTaiNguyen
+                                        </h6>
+                                        <p class="book-author text-muted small mb-2">
+                                            <i class="fas fa-user"></i> @taiNguyen.TacGia
+                                        </p>
+                                        <p class="book-category text-muted small mb-2">
+                                            <i class="fas fa-tag"></i> @(taiNguyen.TheLoai?.TenTheLoai ?? "Chưa phân loại")
+                                        </p>
+                                        <div class="book-actions">
+                                            <a asp-controller="TaiNguyen" asp-action="Details" asp-route-id="@taiNguyen.TaiNguyenId" 
+                                               class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i> Xem chi tiết
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-book-open text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-3">Chưa có sách nào</h5>
+                            <p class="text-muted">Thư viện đang cập nhật kho sách.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommended Books Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-thumbs-up"></i> Đề xuất cho bạn
+                    </h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TaiNguyenMoiNhat.Any())
+                    {
+                        <div class="book-grid">
+                            @foreach (var taiNguyen in Model.TaiNguyenMoiNhat.Skip(8).Take(4))
+                            {
+                                <div class="book-card">
+                                    <div class="book-image-container">
+                                                                                 @if (!string.IsNullOrEmpty(taiNguyen.HinhAnh))
+                                         {
+                                             <img src="@taiNguyen.HinhAnh" 
+                                                  alt="@taiNguyen.TenTaiNguyen" 
+                                                  class="book-image"
+                                                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                                             <div class="book-placeholder" style="display: none;">
+                                                 <i class="fas fa-book"></i>
+                                                 <p>Không có hình ảnh</p>
+                                             </div>
+                                         }
+                                        else
+                                        {
+                                            <div class="book-placeholder">
+                                                <i class="fas fa-book"></i>
+                                                <p>Chưa có hình ảnh</p>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="book-info">
+                                        <h6 class="book-title fw-bold text-truncate" title="@taiNguyen.TenTaiNguyen">
+                                            @taiNguyen.TenTaiNguyen
+                                        </h6>
+                                        <p class="book-author text-muted small mb-2">
+                                            <i class="fas fa-user"></i> @taiNguyen.TacGia
+                                        </p>
+                                        <p class="book-category text-muted small mb-2">
+                                            <i class="fas fa-tag"></i> @(taiNguyen.TheLoai?.TenTheLoai ?? "Chưa phân loại")
+                                        </p>
+                                        <div class="book-actions">
+                                            <a asp-controller="TaiNguyen" asp-action="Details" asp-route-id="@taiNguyen.TaiNguyenId" 
+                                               class="btn btn-sm btn-success">
+                                                <i class="fas fa-eye"></i> Xem chi tiết
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-lightbulb text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-3">Chưa có đề xuất</h5>
+                            <p class="text-muted">Hệ thống sẽ đề xuất sách phù hợp với sở thích của bạn.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reader Stats (Minimal) -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-info mb-1">@Model.SachDangMuon</h5>
+                            <p class="text-muted mb-0">Sách đang mượn</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-book-open fa-2x text-info opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-warning mb-1">@Model.DangKyCuaToi</h5>
+                            <p class="text-muted mb-0">Đăng ký của tôi</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clipboard-check fa-2x text-warning opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Admin/Thủ thư Dashboard -->
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-tachometer-alt text-primary"></i> Dashboard
+                </h1>
+                <div class="text-muted">
+                    <i class="fas fa-clock"></i> <span id="currentTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-primary mb-1">@Model.TongSoTaiNguyen</h5>
+                            <p class="text-muted mb-0">Tổng tài nguyên</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-books fa-2x text-primary opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-success mb-1">@Model.TaiNguyenCoSan</h5>
+                            <p class="text-muted mb-0">Có sẵn</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-success opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-info mb-1">@Model.TongSoDocGia</h5>
+                            <p class="text-muted mb-0">Tổng độc giả</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-info opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="fw-bold text-warning mb-1">@Model.SoLuongDangMuon</h5>
+                            <p class="text-muted mb-0">Đang mượn</p>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-book-reader fa-2x text-warning opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role-specific Statistics -->
+    @if (User.IsInRole("QuanTri"))
+    {
+        <div class="row mb-4">
+            <div class="col-lg-4 col-md-6 mb-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h5 class="fw-bold text-danger mb-1">@Model.DangKyChoXuLy</h5>
+                                <p class="text-muted mb-0">Đăng ký chờ xử lý</p>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-clipboard-list fa-2x text-danger opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            @if (Model.TaiNguyenSapHet.Any())
+            {
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">
+                                <i class="fas fa-exclamation-triangle"></i> Tài nguyên sắp hết
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên tài nguyên</th>
+                                            <th>Số lượng còn lại</th>
+                                            <th>Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var tn in Model.TaiNguyenSapHet.Take(5))
+                                        {
+                                            <tr>
+                                                <td>@tn.TenTaiNguyen</td>
+                                                <td>@tn.SoLuongCoSan</td>
+                                                <td>
+                                                    @if (tn.IsOutOfStock)
+                                                    {
+                                                        <span class="badge bg-danger">Hết hàng</span>
+                                                    }
+                                                    else if (tn.IsLowStock)
+                                                    {
+                                                        <span class="badge bg-warning">Sắp hết</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (User.IsInRole("ThuThu"))
+    {
+        <div class="row mb-4">
+            <div class="col-lg-6 col-md-6 mb-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h5 class="fw-bold text-primary mb-1">@Model.DangKyChoXuLy</h5>
+                                <p class="text-muted mb-0">Đăng ký chờ xử lý</p>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-tasks fa-2x text-primary opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 col-md-6 mb-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h5 class="fw-bold text-danger mb-1">@Model.SachQuaHan</h5>
+                                <p class="text-muted mb-0">Sách quá hạn</p>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-exclamation-circle fa-2x text-danger opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Recent Resources -->
+    <div class="row">
+        <div class="col-12 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="fas fa-book text-primary"></i> Tài nguyên mới nhất
+                        </h6>
+                        <a asp-controller="TaiNguyen" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                            Xem tất cả
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (Model.TaiNguyenMoiNhat.Any())
+                    {
+                        <div class="row">
+                            @foreach (var taiNguyen in Model.TaiNguyenMoiNhat)
+                            {
+                                <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                                    <div class="card h-100 border-0 shadow-sm resource-card">
+                                        <div class="card-img-top bg-light text-center py-3">
+                                            <i class="fas fa-book fa-3x text-primary opacity-75"></i>
+                                        </div>
+                                        <div class="card-body p-3">
+                                            <h6 class="card-title fw-bold text-truncate" title="@taiNguyen.TenTaiNguyen">
+                                                @taiNguyen.TenTaiNguyen
+                                            </h6>
+                                            <p class="card-text text-muted small mb-2">
+                                                <i class="fas fa-user"></i> @taiNguyen.TacGia
+                                            </p>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-box"></i> @taiNguyen.SoLuongCoSan
+                                                </small>
+                                                <a asp-controller="TaiNguyen" asp-action="Details" asp-route-id="@taiNguyen.TaiNguyenId" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    Xem
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-book-open text-muted" style="font-size: 3rem;"></i>
+                            <h5 class="text-muted mt-3">Chưa có tài nguyên nào</h5>
+                            <p class="text-muted">Hệ thống chưa có tài nguyên nào được thêm vào.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+/* Welcome Section */
+.welcome-section {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+    backdrop-filter: blur(10px);
+}
+
+.welcome-section .row {
+    position: relative;
+    z-index: 1;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+}
+
+.quick-action-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.quick-action-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Book Grid */
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.book-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid #e9ecef;
+}
+
+.book-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 16px 48px rgba(13, 110, 253, 0.15);
+    border-color: #0d6efd;
+}
+
+.book-image-container {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    transition: all 0.3s ease;
+    padding: 1.5rem;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.book-image-container:hover {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+}
+
+.book-image {
+    max-height: 180px;
+    max-width: 100%;
+    object-fit: contain;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px;
+}
+
+.book-image:hover {
+    transform: scale(1.08);
+}
+
+.book-placeholder {
+    text-align: center;
+    color: #6c757d;
+    font-size: 1.1rem;
+}
+
+.book-placeholder i {
+    opacity: 0.7;
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.book-placeholder p {
+    margin-top: 1rem;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.book-info {
+    padding: 1rem;
+}
+
+.book-title {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: #212529;
+}
+
+.book-author, .book-category {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.book-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e9ecef;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+    
+    .quick-actions {
+        flex-direction: column;
+    }
+    
+    .quick-action-btn {
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+    // Auto refresh every 5 minutes
+    setInterval(() => {
+        location.reload();
+    }, 300000);
+</script>

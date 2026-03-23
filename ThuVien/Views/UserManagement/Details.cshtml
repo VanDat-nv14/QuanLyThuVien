@@ -1,0 +1,373 @@
+@model UserManagementViewModel
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="fas fa-user text-primary"></i> Chi tiết người dùng
+            </h1>
+            <div>
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning me-2">
+                    <i class="fas fa-edit"></i> Chỉnh sửa
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Thông tin cơ bản</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ tên</label>
+                            <p class="form-control-plaintext">@Model.HoTen</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email</label>
+                            <p class="form-control-plaintext">@Model.Email</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Vai trò</label>
+                            <p>
+                                <span class="badge bg-@(Model.VaiTro switch {
+                                    VaiTro.QuanTri => "danger",
+                                    VaiTro.ThuThu => "warning",
+                                    VaiTro.DocGia => "info",
+                                    _ => "secondary"
+                                })">@Model.VaiTroDisplay</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Trạng thái</label>
+                            <p>
+                                <span class="badge bg-@(Model.TrangThai ? "success" : "danger")">
+                                    @Model.TrangThaiDisplay
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ngày tạo tài khoản</label>
+                            <p class="form-control-plaintext">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Lần đăng nhập cuối</label>
+                            <p class="form-control-plaintext">
+                                @if (Model.LanDangNhapCuoi.HasValue)
+                                {
+                                    @Model.LanDangNhapCuoi.Value.ToString("dd/MM/yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Chưa đăng nhập</span>
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.MaNguoiDung))
+                {
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Mã người dùng</label>
+                                <p class="form-control-plaintext">@Model.MaNguoiDung</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Số điện thoại</label>
+                                <p class="form-control-plaintext">
+                                    @if (!string.IsNullOrEmpty(Model.SoDienThoai))
+                                    {
+                                        @Model.SoDienThoai
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa cập nhật</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.DiaChi))
+                    {
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Địa chỉ</label>
+                                    <p class="form-control-plaintext">@Model.DiaChi</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (Model.NgayDangKy.HasValue)
+                    {
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Ngày đăng ký</label>
+                                    <p class="form-control-plaintext">@Model.NgayDangKy.Value.ToString("dd/MM/yyyy")</p>
+                                </div>
+                            </div>
+                            @if (Model.NgayVaoLam.HasValue)
+                            {
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Ngày vào làm</label>
+                                        <p class="form-control-plaintext">@Model.NgayVaoLam.Value.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Thông tin vai trò</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-user-tag text-info"></i> Vai trò hiện tại</h6>
+                    <p class="mb-2">@Model.VaiTroDisplay</p>
+                    <small class="text-muted">
+                        @switch (Model.VaiTro)
+                        {
+                            case VaiTro.QuanTri:
+                                <text>Toàn quyền quản lý hệ thống, bao gồm quản lý người dùng, sách, và tất cả chức năng khác.</text>
+                                break;
+                            case VaiTro.ThuThu:
+                                <text>Quản lý sách, mượn trả, đăng ký mượn sách, và các chức năng liên quan đến thư viện.</text>
+                                break;
+                            case VaiTro.DocGia:
+                                <text>Xem danh sách sách, đăng ký mượn sách, và quản lý thông tin cá nhân.</text>
+                                break;
+                            default:
+                                <text>Vai trò không xác định.</text>
+                                break;
+                        }
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="fas fa-clock text-warning"></i> Hoạt động gần đây</h6>
+                    <ul class="list-unstyled small">
+                        <li><strong>Ngày tạo:</strong> @Model.NgayTao.ToString("dd/MM/yyyy")</li>
+                        @if (Model.LanDangNhapCuoi.HasValue)
+                        {
+                            <li><strong>Đăng nhập cuối:</strong> @Model.LanDangNhapCuoi.Value.ToString("dd/MM/yyyy HH:mm")</li>
+                        }
+                        else
+                        {
+                            <li><strong>Đăng nhập cuối:</strong> <span class="text-muted">Chưa đăng nhập</span></li>
+                        }
+                    </ul>
+                </div>
+
+                <div>
+                    <h6><i class="fas fa-shield-alt text-success"></i> Trạng thái bảo mật</h6>
+                    <ul class="list-unstyled small">
+                        <li><strong>Tài khoản:</strong> 
+                            <span class="badge bg-@(Model.TrangThai ? "success" : "danger")">
+                                @Model.TrangThaiDisplay
+                            </span>
+                        </li>
+                        <li><strong>Vai trò:</strong> @string.Join(", ", Model.Roles)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Thao tác nhanh</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-@(Model.TrangThai ? "danger" : "success") btn-sm" 
+                            onclick="toggleUserStatus('@Model.Id', @Model.TrangThai.ToString().ToLower())">
+                        <i class="fas fa-@(Model.TrangThai ? "lock" : "unlock")"></i>
+                        @(Model.TrangThai ? "Khóa tài khoản" : "Kích hoạt tài khoản")
+                    </button>
+                    
+                    <button type="button" class="btn btn-info btn-sm" 
+                            onclick="showResetPasswordModal('@Model.Id', '@Model.HoTen')">
+                        <i class="fas fa-key"></i> Đặt lại mật khẩu
+                    </button>
+                    
+                    <button type="button" class="btn btn-danger btn-sm" 
+                            onclick="deleteUser('@Model.Id', '@Model.HoTen')">
+                        <i class="fas fa-trash"></i> Xóa người dùng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Đặt lại mật khẩu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="resetPasswordForm">
+                <div class="modal-body">
+                    <input type="hidden" id="resetUserId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Người dùng:</label>
+                        <p id="resetUserName" class="fw-bold">@Model.HoTen</p>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">Mật khẩu mới</label>
+                        <input type="password" class="form-control" id="newPassword" required minlength="6">
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                        <input type="password" class="form-control" id="confirmPassword" required minlength="6">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Đặt lại mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function toggleUserStatus(userId, currentStatus) {
+        const action = currentStatus === 'true' ? 'khóa' : 'kích hoạt';
+        if (confirm(`Bạn có chắc chắn muốn ${action} người dùng này?`)) {
+            fetch('@Url.Action("ToggleStatus", "UserManagement")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: JSON.stringify({ id: userId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message);
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                toastr.error('Có lỗi xảy ra');
+                console.error('Error:', error);
+            });
+        }
+    }
+
+    function deleteUser(userId, userName) {
+        if (confirm(`Bạn có chắc chắn muốn xóa người dùng "${userName}"? Hành động này không thể hoàn tác.`)) {
+            fetch('@Url.Action("Delete", "UserManagement")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                },
+                body: JSON.stringify({ id: userId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message);
+                    setTimeout(() => window.location.href = '@Url.Action("Index", "UserManagement")', 1000);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                toastr.error('Có lỗi xảy ra');
+                console.error('Error:', error);
+            });
+        }
+    }
+
+    function showResetPasswordModal(userId, userName) {
+        document.getElementById('resetUserId').value = userId;
+        document.getElementById('resetUserName').textContent = userName;
+        new bootstrap.Modal(document.getElementById('resetPasswordModal')).show();
+    }
+
+    document.getElementById('resetPasswordForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const userId = document.getElementById('resetUserId').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (newPassword !== confirmPassword) {
+            toastr.error('Mật khẩu xác nhận không khớp');
+            return;
+        }
+        
+        fetch('@Url.Action("ResetPassword", "UserManagement")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: JSON.stringify({ id: userId, newPassword: newPassword })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                toastr.success(data.message);
+                bootstrap.Modal.getInstance(document.getElementById('resetPasswordModal')).hide();
+                document.getElementById('resetPasswordForm').reset();
+            } else {
+                toastr.error(data.message);
+            }
+        })
+        .catch(error => {
+            toastr.error('Có lỗi xảy ra');
+            console.error('Error:', error);
+        });
+    });
+</script>
+} 
